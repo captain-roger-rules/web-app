@@ -29,11 +29,6 @@ public sealed record Rule(
             yield return this;
         }
 
-        if (TestTogether)
-        {
-            yield break;
-        }
-
         foreach (var child in Children)
         {
             foreach (var paragraph in child.RecallUnits())
@@ -100,8 +95,8 @@ public sealed record PracticalQuestion(
 public sealed record TestPrompt(Rule Rule, Rule? Paragraph, PracticalQuestion? Question)
 {
     public string Id => Paragraph?.Id ?? Question!.Id;
-    public string Expected => Paragraph is { TestTogether: true } ? Paragraph.FullText() : Paragraph?.Text ?? "";
-    public string PromptLabel => Paragraph is { Children.Length: > 0, Section: not null }
-        ? $"{Paragraph.Id} (opening)"
+    public string Expected => Paragraph?.Text ?? "";
+    public string PromptLabel => Paragraph is { Children.Length: > 0 }
+        ? $"{Paragraph.DisplayId} (opening)"
         : Paragraph?.Id ?? Rule.DisplayId;
 }

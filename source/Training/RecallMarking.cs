@@ -5,6 +5,14 @@ namespace CaptainRoger.Training;
 public sealed record MarkedText(string Text, bool Wrong = false);
 public sealed record RecallResult(IReadOnlyList<MarkedText> Parts, int Score);
 
+public sealed class MarkingSettings
+{
+    public bool Capitalisation { get; set; } = true;
+    public bool Punctuation { get; set; } = true;
+    public bool AlternateSpellings { get; set; }
+    public bool OxfordCommas { get; set; } = true;
+}
+
 public static partial class RecallMarking
 {
     [GeneratedRegex(@"[^\s]+|\n")]
@@ -15,13 +23,64 @@ public static partial class RecallMarking
     private static string NormaliseQuotes(string value) =>
         value.Replace('‘', '\'').Replace('’', '\'').Replace('“', '"').Replace('”', '"');
 
-    public static RecallResult Check(string written, string expected, bool live)
+    [GeneratedRegex(@"[^\p{P}\s]+")]
+    private static partial Regex WordPattern();
+
+    private static readonly Dictionary<string, string> Spellings = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["exonorate"] = "exonerate",
+        ["maneuver"] = "manoeuvre", ["maneuvering"] = "manoeuvring",
+        ["maneuverability"] = "manoeuvrability", ["draft"] = "draught",
+        ["authorized"] = "authorised", ["organization"] = "organisation",
+        ["signaling"] = "signalling", ["maneuvers"] = "manoeuvres",
+        ["maneuvered"] = "manoeuvred", ["favoring"] = "favouring", ["harbors"] = "harbours",
+        ["meters"] = "metres", ["meter"] = "metre", ["color"] = "colour",
+        ["recognized"] = "recognised", ["recognizable"] = "recognisable",
+        ["center"] = "centre", ["favor"] = "favour", ["defense"] = "defence"
+    };
+
+    private static string StandardSpelling(Match match)
+    {
+        var word = match.Value;
+        if (!Spellings.TryGetValue(word, out var standard)) return word;
+        if (word.All(char.IsUpper)) return standard.ToUpperInvariant();
+        if (char.IsUpper(word[0])) return char.ToUpperInvariant(standard[0]) + standard[1..];
+        return standard;
+    }
+
+    private static string[] Tokens(MatchCollection tokens, MarkingSettings settings)
+    {
+        var values = tokens.Select(token => NormaliseQuotes(token.Value)).ToArray();
+        var earlierComma = false;
+        for (var i = 0; i < values.Length; i++)
+        {
+            var value = values[i];
+            // Only a list can have a serial comma. Keep commas joining clauses
+            // and commas earlier in the list significant.
+            if (settings.OxfordCommas && earlierComma && value.EndsWith(',') && i + 2 < values.Length &&
+                values[i + 1].ToLowerInvariant() is "and" or "or" or "nor" && values[i + 2] != "\n")
+            {
+                value = value[..^1];
+            }
+            if (value.EndsWith(',')) earlierComma = true;
+            if (value == "\n" || value.EndsWith('.') || value.EndsWith(';') || value.EndsWith(':'))
+                earlierComma = false;
+            if (!settings.Punctuation)
+                value = string.Concat(value.Where(c => !char.IsPunctuation(c)));
+            if (settings.AlternateSpellings) value = WordPattern().Replace(value, StandardSpelling);
+            values[i] = settings.Capitalisation ? value : value.ToLowerInvariant();
+        }
+        return values;
+    }
+
+    public static RecallResult Check(string written, string expected, bool live, MarkingSettings? settings = null)
     {
         written = NormaliseBreaks(written);
         var answer = TokenPattern().Matches(written);
         var target = TokenPattern().Matches(NormaliseBreaks(expected));
-        var actualText = answer.Select(token => NormaliseQuotes(token.Value)).ToArray();
-        var expectedText = target.Select(token => NormaliseQuotes(token.Value)).ToArray();
+        settings ??= new();
+        var actualText = Tokens(answer, settings);
+        var expectedText = Tokens(target, settings);
         var lastWordIsOpen = written.Length > 0 && !char.IsWhiteSpace(written[^1]);
         var costs = new ushort[answer.Count + 1, target.Count + 1];
         for (var i = 0; i <= answer.Count; i++)
