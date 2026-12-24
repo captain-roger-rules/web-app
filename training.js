@@ -112,6 +112,10 @@ export function showSelection() {
   }
 }
 
+export function focusControl(selector) {
+  document.querySelector(selector)?.focus();
+}
+
 export function insertLineBreak() {
   const editor = document.querySelector('.recall-editor textarea:not([readonly])');
   if (!editor) return;
@@ -121,11 +125,35 @@ export function insertLineBreak() {
 }
 
 document.addEventListener('keydown', event => {
-  const editor = event.target;
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing
-      && editor instanceof HTMLTextAreaElement && editor.dataset.submitOnEnter === 'true') {
+  const practice = document.querySelector('[data-practice]');
+  if (!practice || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+
+  const target = event.target;
+  if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
+    if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
+      event.preventDefault();
+      if (!event.repeat) target.form?.querySelector('[data-shortcut="Enter"]')?.click();
+    }
+    return;
+  }
+
+  if (event.key === 'Enter' && target instanceof Element && target.closest('button, a, summary')) {
+    // Enter keeps its native behaviour when an interactive control has focus.
+    return;
+  }
+
+  let key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  if (event.altKey && /^(Key[A-Z]|Digit[0-9])$/.test(event.code)) {
+    key = event.code.slice(-1);
+  }
+  if (event.shiftKey) key = 'Shift+' + key;
+  if (event.altKey) key = 'Alt+' + key;
+
+  const control = Array.from(practice.querySelectorAll('[data-shortcut]')).find(candidate =>
+    candidate.dataset.shortcut === key && !candidate.matches(':disabled') && candidate.getClientRects().length);
+  if (control) {
     event.preventDefault();
-    if (!event.repeat) editor.closest('form')?.requestSubmit();
+    if (!event.repeat) control.click();
   }
 });
 
