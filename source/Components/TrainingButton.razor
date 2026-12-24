@@ -1,0 +1,15 @@
+<button @attributes="Attributes" type="@Type" class="@CssClass" disabled="@Disabled"
+        aria-keyshortcuts="@Shortcut" data-shortcut="@Shortcut" @onclick="Click">
+    @ChildContent
+    <kbd aria-hidden="true">@Shortcut</kbd>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Shortcut { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public string CssClass { get; set; } = "button";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback Click { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

@@ -1,0 +1,39 @@
+<div class="lamp-grid @(Editable ? "lamp-editable" : "")"
+     role="@(Editable ? "group" : "img")" aria-label="@(Editable ? "Light placement grid" : VisibleDescription)">
+    @for (var row = 0; row < 4; row++)
+    {
+        @for (var column = 0; column < 3; column++)
+        {
+            var point = (Row: row, Column: column);
+            var lamp = Lights.FirstOrDefault(light => light.Row == point.Row && light.Column == point.Column);
+            if (Editable)
+            {
+                <TrainingButton CssClass="lamp-cell" Shortcut="@(PlacementKeys[point.Row * 3 + point.Column].ToString())"
+                                aria-label="@CellName(point.Row, point.Column, lamp)" Click="() => Place.InvokeAsync(point)">
+                    <span class="lamp @(lamp?.Colour ?? "empty")" aria-hidden="true"></span>
+                </TrainingButton>
+            }
+            else
+            {
+                <span class="lamp-cell" aria-hidden="true"><span class="lamp @lamp?.Colour"></span></span>
+            }
+        }
+    }
+</div>
+
+@code {
+    private const string PlacementKeys = "1234567890-=";
+    [Parameter] public IReadOnlyList<Light> Lights { get; set; } = [];
+    [Parameter] public bool Editable { get; set; }
+    [Parameter] public EventCallback<(int Row, int Column)> Place { get; set; }
+
+    private string VisibleDescription => string.Join(". ",
+        Lights.OrderBy(light => light.Row).ThenBy(light => light.Column)
+            .Select(light => CellName(light.Row, light.Column, light)));
+
+    private static string CellName(int row, int column, Light? light)
+    {
+        var position = column switch { 0 => "left", 1 => "centre", _ => "right" };
+        return $"Row {row + 1}, {position}, {light?.Colour ?? "empty"}";
+    }
+}

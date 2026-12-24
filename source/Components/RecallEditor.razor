@@ -1,0 +1,18 @@
+<div class="recall-editor">
+    <pre class="recall-highlight" aria-hidden="true">@foreach (var part in Parts)
+        {<span class="@(part.Wrong ? "wrong" : null)">@part.Text</span>}<span>&#8203;</span></pre>
+    <textarea id="write-rule" aria-label="Write the rule" value="@Value" @oninput="OnInput" readonly="@ReadOnly"
+              data-submit-on-enter="@(SubmitOnEnter ? "true" : "false")"
+              spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+              maxlength="16000"></textarea>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public IReadOnlyList<MarkedText> Parts { get; set; } = [];
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool SubmitOnEnter { get; set; }
+
+    private Task OnInput(ChangeEventArgs change) => ValueChanged.InvokeAsync(change.Value?.ToString() ?? "");
+}

@@ -1,0 +1,351 @@
+@page "/"
+@implements IAsyncDisposable
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>Captain Roger</PageTitle>
+
+<main class="app-shell" data-practice="@(Mode == "home" ? null : Mode)">
+    @if (Error is not null)
+    {
+        <p class="notice error" role="alert">@Error</p>
+    }
+
+    @if (Rules.Length == 0)
+    {
+        <p class="notice" role="status">Opening the rule book…</p>
+    }
+    else if (Mode == "home")
+    {
+        <header class="winter-menu">
+            <div class="captain-greeting">
+                <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="32" height="32" />
+                @if (Greeting is { } greeting)
+                {
+                    <p class="greeting">@greeting</p>
+                }
+            </div>
+            <h1 id="home-title" tabindex="-1">Captain Roger</h1>
+        </header>
+
+        <div class="menu-grid">
+            <section class="panel rules-panel" aria-labelledby="rule-list">
+                <h2 id="rule-list" tabindex="-1" @ref="RuleBookHeading">Rule book</h2>
+                @foreach (var section in Rules.GroupBy(rule => rule.Section))
+                {
+                    <section class="part" aria-label="@section.Key">
+                        <h3>@section.Key</h3>
+                        @foreach (var rule in section)
+                        {
+                            <RuleRow @key="rule.Id" Rule="rule" GetStatus="GetStatus" SelectedId="Selection?.Id"
+                                     DefaultOpen="@(rule.Id == "1")" SelectRule="SelectAsync" />
+                        }
+                    </section>
+                }
+            </section>
+
+            @if (Selection is { } selected)
+            {
+                var root = FindRoot(selected);
+                var status = GetStatus(selected);
+                var proficiency = ProficiencyFor(root);
+                <aside class="panel selection-panel" id="selected-rule" aria-labelledby="selection-title">
+                    <div class="selection-number">@selected.DisplayId</div>
+                    <h2 id="selection-title">@selected.Label</h2>
+                    <dl class="progress-list">
+                        <div>
+                            <dt>Progress</dt>
+                            <dd>
+                                @if (status.Learned)
+                                {
+                                    <span class="learned-badge">Learned</span>
+                                }
+                                else
+                                {
+                                    @RepetitionsToBadge(root, selected)
+                                }
+                            </dd>
+                        </div>
+                        <div><dt>Proficiency</dt><dd>@(proficiency is { } score ? $"{score}%" : "Unpractised")</dd></div>
+                        <div><dt>Last tested</dt><dd>@TimeLabel(status.LastTested)</dd></div>
+                        <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
+                    </dl>
+                    <div class="actions selection-actions">
+                        <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)"
+                                @onclick="() => StartLearn(selected)">Learn This</button>
+                        <button type="button" class="button" disabled="@(!CanTest(selected) || Saving)"
+                                @onclick="() => StartTest(selected)">Test This</button>
+                    </div>
+                    <button type="button" class="text-button" disabled="@(!ProgressReady || Saving)"
+                            @onclick="() => ToggleLearnedAsync(root)">
+                        @(status.Learned ? "Clear Learned" : "Auto Learn")
+                    </button>
+                </aside>
+            }
+        </div>
+    }
+    else if (Target is { } target && ActiveRule is { } activeRule)
+    {
+        <header class="exercise-bar">
+            <TrainingButton CssClass="button quiet" Shortcut="Escape" Disabled="@Saving" Click="OpenMainMenu">
+                Main menu
+            </TrainingButton>
+            <span class="mode-name">@(Learning ? "Learn" : "Test")</span>
+            @if (Learning)
+            {
+                var progress = LearningFor(activeRule);
+                <p class="learning-progress" role="status">
+                    @if (progress.Learned)
+                    {
+                        <span class="learned-badge">Learned</span>
+                    }
+                    else
+                    {
+                        @RepetitionsToBadge(activeRule, target)
+                    }
+                </p>
+            }
+            else if (Current?.Paragraph is not null)
+            {
+                <label class="feedback-switch">
+                    <input type="checkbox" checked="@LiveChecking" disabled="@(Result is not null || Saving)"
+                           aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span>@(LiveChecking ? "Live checking" : "Check on Enter")</span>
+                    <kbd aria-hidden="true">Alt+L</kbd>
+                </label>
+            }
+        </header>
+
+        @if (Current?.Question is { } question)
+        {
+            <article class="panel exercise">
+                <p class="exercise-type">@activeRule.DisplayId · @question.Format</p>
+                <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
+
+                @if (question.Draw)
+                {
+                    <LampGrid Lights="Placed" Editable="@(Result is null && !Saving)" Place="PlaceLamp" />
+                    <div class="lamp-palette" role="group" aria-label="Light colours">
+                        @foreach (var colour in Palette)
+                        {
+                            <TrainingButton CssClass="choice" Shortcut="@($"Shift+{colour[0]}")" Disabled="@(Result is not null || Saving)"
+                                            aria-pressed="@(Colour == colour ? "true" : "false")" Click="() => Colour = colour">
+                                @if (colour != "Eraser")
+                                {
+                                    <span class="lamp @colour.ToLowerInvariant()" aria-hidden="true"></span>
+                                }
+                                @colour
+                            </TrainingButton>
+                        }
+                    </div>
+                }
+                else if (question.Lights is { } lamps)
+                {
+                    <LampGrid Lights="lamps" />
+                }
+                else if (question.Shapes is { } shapes)
+                {
+                    <div class="shapes" role="img" aria-label="@string.Join(", ", shapes)">
+                        @foreach (var shape in shapes)
+                        {
+                            <span class="@shape" aria-hidden="true"></span>
+                        }
+                    </div>
+                }
+                else if (question.Sound is { } signal)
+                {
+                    <TrainingButton Shortcut="Alt+P" Click="() => PlaySignalAsync(signal)">Play signal</TrainingButton>
+                }
+
+                @if (question.Fields is { } fields)
+                {
+                    var choiceNumber = 0;
+                    <div class="field-list">
+                        @foreach (var field in fields)
+                        {
+                            <fieldset disabled="@(Result is not null || Saving)">
+                                <legend>@field.Name</legend>
+                                <div class="choices">
+                                    @foreach (var option in field.Options)
+                                    {
+                                        var shortcut = ChoiceShortcut(++choiceNumber);
+                                        <label class="choice">
+                                            <input type="radio" name="@field.Name" value="@option"
+                                                   checked="@(Choices.GetValueOrDefault(field.Name) == option)"
+                                                   data-shortcut="@shortcut" aria-keyshortcuts="@shortcut"
+                                                   @onchange="() => Choices[field.Name] = option" />
+                                            <span>@option</span>
+                                            <kbd aria-hidden="true">@shortcut</kbd>
+                                        </label>
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+                    </div>
+                }
+
+                @if (Result is null)
+                {
+                    <div class="exercise-controls">
+                        <TrainingButton CssClass="button primary" Shortcut="Enter" Disabled="@(!CanSubmit || Saving)" Click="SubmitAsync">
+                            Check answer
+                        </TrainingButton>
+                    </div>
+                }
+            </article>
+        }
+        else
+        {
+            <article class="panel exercise">
+                <p class="exercise-type">@(Learning ? target.DisplayId : "Write the Rule")</p>
+                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)</h1>
+
+                @if (Learning)
+                {
+                    <div class="actions">
+                        <TrainingButton CssClass="button cover-toggle" Shortcut="Alt+R" aria-controls="rule-reference"
+                                        aria-expanded="@(ShowReference ? "true" : "false")"
+                                        Click="() => ShowReference = !ShowReference">
+                            @(ShowReference ? "Hide Rule" : "Show Rule")
+                        </TrainingButton>
+                        <TrainingButton CssClass="button cover-toggle" Shortcut="Alt+H" aria-controls="learn-attempts"
+                                        aria-expanded="@(ShowAttempts ? "true" : "false")"
+                                        Click="() => ShowAttempts = !ShowAttempts">
+                            @(ShowAttempts ? "Hide attempts" : "Show attempts")
+                        </TrainingButton>
+                    </div>
+                    <div id="rule-reference" class="reference coverable @(ShowReference ? null : "covered")">
+                        <div class="rule-text coverable-content">@ExpectedText</div>
+                    </div>
+                }
+
+                <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                    @if (Learning)
+                    {
+                        <div class="recall-attempts" id="learn-attempts" aria-label="Learn attempts">
+                            @{
+                                var attemptNumber = 0;
+                            }
+                            @foreach (var attempt in PastAttempts)
+                            {
+                                attemptNumber++;
+                                <div class="learn-attempt @(attempt.Score == 100 ? "correct-attempt" : "incorrect-attempt")" @key="attempt.Id">
+                                    <div class="attempt-bar">
+                                        <span>Attempt @attemptNumber</span>
+                                        <strong>@(attempt.Score == 100 ? "Correct" : $"{attempt.Score}%")</strong>
+                                    </div>
+                                    <div class="saved-recall coverable @(ShowAttempts ? null : "covered")">
+                                        <div class="coverable-content rule-text">@attempt.Text</div>
+                                    </div>
+                                </div>
+                            }
+                            <div class="learn-attempt">
+                                <div class="attempt-bar"><span>Attempt @(attemptNumber + 1)</span></div>
+                                <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText"
+                                              Parts="Marked" ReadOnly="@Saving" SubmitOnEnter="@(!Saving)" />
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText"
+                                      Parts="Marked" ReadOnly="@(Saving || Result is not null)"
+                                      SubmitOnEnter="@(Result is null && !Saving)" />
+                    }
+
+                    @if (Result is null)
+                    {
+                        <div class="exercise-controls">
+                            <TrainingButton Type="submit" CssClass="button primary" Shortcut="Enter" Disabled="@(!CanSubmit || Saving)">
+                                @(Learning ? "Save attempt" : "Check answer")
+                            </TrainingButton>
+                            <TrainingButton Shortcut="Shift+Enter" Disabled="@Saving" Click="InsertLineBreakAsync">
+                                New line
+                            </TrainingButton>
+                        </div>
+                    }
+                </form>
+            </article>
+        }
+
+        @if (Result is { } result)
+        {
+            <section class="panel result" aria-label="@(Learning ? "Learn result" : "Test result")" aria-live="polite">
+                <h2 id="practice-result" tabindex="-1">@(result == 100 ? "Correct" : $"{result}%")</h2>
+                <div class="actions">
+                    <TrainingButton Shortcut="Alt+A" aria-expanded="@(ShowSolution ? "true" : "false")"
+                                    Click="() => ShowSolution = !ShowSolution">
+                        @(ShowSolution ? "Hide answer" : "Show answer")
+                    </TrainingButton>
+                    <TrainingButton CssClass="button primary" Shortcut="Alt+N" Click="NextQuestion">Next question</TrainingButton>
+                </div>
+                @if (ShowSolution)
+                {
+                    @if (Current?.Question is { } answer)
+                    {
+                        <p>@answer.Explanation <strong>(@activeRule.DisplayId)</strong></p>
+                        @if (answer.Draw && answer.Lights is { } solution)
+                        {
+                            <LampGrid Lights="solution" />
+                        }
+                        @if (answer.Fields is { } answers)
+                        {
+                            <dl class="progress-list">
+                                @foreach (var field in answers)
+                                {
+                                    <div><dt>@field.Name</dt><dd>@field.Correct</dd></div>
+                                }
+                            </dl>
+                        }
+                    }
+                    else
+                    {
+                        <div class="rule-text">@ExpectedText</div>
+                    }
+                }
+            </section>
+        }
+    }
+
+    <footer class="source-links">
+        <a href="https://therulesguide.com/" target="_blank" rel="noopener"
+           data-shortcut="@(Mode == "home" ? null : "Alt+W")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+W")">
+            Recall wording on Sporcle
+            @if (Mode != "home")
+            {
+                <kbd aria-hidden="true">Alt+W</kbd>
+            }
+        </a>
+        <a href="https://www.imo.org/en/about/conventions/pages/colreg.aspx" target="_blank" rel="noopener"
+           data-shortcut="@(Mode == "home" ? null : "Alt+I")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+I")">
+            IMO COLREGs
+            @if (Mode != "home")
+            {
+                <kbd aria-hidden="true">Alt+I</kbd>
+            }
+        </a>
+    </footer>
+
+    @if (Mode == "home" && Rules.Length > 0)
+    {
+        var testAvailable = CanTest();
+        <nav class="home-actions" aria-label="Start training">
+            <span class="offline-state" role="status">@(OfflineReady ? "Ready offline" : "Progress saved on this device")</span>
+            <div class="session-start">
+                <div class="actions">
+                    <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)" @onclick="StartNextLearn">Learn</button>
+                    <button type="button" class="button" disabled="@(!testAvailable || Saving)" @onclick="() => StartTest()">Test</button>
+                </div>
+                @if (ProgressReady && !testAvailable)
+                {
+                    <p>Earn a Learned badge to start Test.</p>
+                }
+            </div>
+            <button type="button" class="winter-book" @onclick="JumpToRules">
+                <img src="menu/blue-book.png" alt="" width="96" height="64" />
+                <span>Rule book</span>
+            </button>
+        </nav>
+    }
+</main>

@@ -1,0 +1,53 @@
+@{
+    var status = GetStatus(Rule);
+}
+
+@if (Rule.Children.Length > 0 || Rule.Section is not null)
+{
+    <details class="rule-folder" open="@(DefaultOpen ? true : null)">
+        <summary class="rule-row @(IsSelected ? "selected" : "")">
+            <span class="rule-name"><strong>@Rule.DisplayId</strong><span>@Rule.Label</span></span>
+            <span class="row-progress">
+                @if (Rule.Section is not null)
+                {
+                    @if (status.Learned)
+                    {
+                        <span class="learned-badge">Learned</span>
+                    }
+                    <span class="coverage" aria-label="@status.Tested of @status.Available tested">@status.Tested/@status.Available</span>
+                }
+                <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label" title="@status.Mastery.Label"></span>
+            </span>
+            <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="rule-children">
+            <button class="small-select" type="button" aria-pressed="@IsSelected" @onclick="() => SelectRule.InvokeAsync(Rule)">
+                Select @Rule.DisplayId
+            </button>
+            @foreach (var child in Rule.Children)
+            {
+                <RuleRow @key="child.Id" Rule="child" GetStatus="GetStatus" SelectedId="SelectedId" SelectRule="SelectRule" />
+            }
+        </div>
+    </details>
+}
+else
+{
+    <button class="rule-row rule-leaf @(IsSelected ? "selected" : "")" type="button" aria-pressed="@IsSelected"
+            @onclick="() => SelectRule.InvokeAsync(Rule)">
+        <span class="rule-name"><strong>@Rule.Id</strong><span>@Rule.Label</span></span>
+        <span class="row-progress">
+            <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label" title="@status.Mastery.Label"></span>
+        </span>
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired] public Rule Rule { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<Rule, RuleStatus> GetStatus { get; set; } = default!;
+    [Parameter] public string? SelectedId { get; set; }
+    [Parameter] public bool DefaultOpen { get; set; }
+    [Parameter] public EventCallback<Rule> SelectRule { get; set; }
+
+    private bool IsSelected => SelectedId == Rule.Id;
+}
