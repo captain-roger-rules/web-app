@@ -30,7 +30,7 @@ public partial class Home
     private IJSObjectReference? Training;
     private readonly MarkingSettings Settings = new();
     private string? Celebration;
-    private bool SettingsOpen;
+    private ElementReference SettingsDialog;
     private bool BookLeft;
     private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
     private string? FocusTarget;
@@ -333,7 +333,6 @@ public partial class Home
 
         Mode = "learn";
         ActiveRule = root;
-        SettingsOpen = false;
         ShowReference = true;
         ShowAttempts = true;
         PastAttempts.Clear();
@@ -365,7 +364,6 @@ public partial class Home
         {
             return;
         }
-        SettingsOpen = false;
         TestFocus = selected;
         Mode = "test";
         TestQueue.Clear();
@@ -462,6 +460,14 @@ public partial class Home
         Mode = "home";
         Current = null;
         FocusTarget = "#rule-list";
+    }
+
+    private async Task OpenSettings()
+    {
+        if (Training is not null)
+        {
+            await Training.InvokeVoidAsync("showSettings", SettingsDialog);
+        }
     }
 
     private void RefreshMarks() => UpdateText(Written);

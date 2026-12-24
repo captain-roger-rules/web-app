@@ -128,25 +128,32 @@
             }
             @if (Current?.Question is null)
             {
-                <label class="feedback-switch">
-                    <span>Mark in Real Time</span>
-                    <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)" disabled="@(Result is not null || Saving)"
-                           aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
-                    <span class="switch-track" aria-hidden="true"></span>
-                    <span>Mark when Submitted</span>
-                    <kbd>Alt+L</kbd>
-                </label>
-                <button class="button" data-shortcut="Alt+M" aria-keyshortcuts="Alt+M" aria-expanded="@(SettingsOpen ? "true" : "false")"
-                        @onclick="() => SettingsOpen = !SettingsOpen">Marking Settings <kbd>Alt+M</kbd></button>
-                @if (SettingsOpen)
-                {
-                    <fieldset class="settings" disabled="@(Saving || Result is not null)">
-                        <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
-                        <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
-                        <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
-                        <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
-                    </fieldset>
-                }
+                <div class="marking-controls">
+                    <label class="feedback-switch">
+                        <span>Mark in Real Time</span>
+                        <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)" disabled="@(Result is not null || Saving)"
+                               aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
+                        <span class="switch-track" aria-hidden="true"></span>
+                        <span>Mark when Submitted</span>
+                        <kbd>Alt+L</kbd>
+                    </label>
+                    <button class="button settings-button" aria-haspopup="dialog" aria-label="Marking Settings"
+                            title="Marking Settings" @onclick="OpenSettings">
+                        <span aria-hidden="true">⚙</span><span>Marking Settings</span>
+                    </button>
+                </div>
+                <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
+                    <form method="dialog">
+                        <h2 id="settings-title">Marking Settings</h2>
+                        <fieldset class="settings" disabled="@(Saving || Result is not null)">
+                            <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
+                            <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
+                            <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
+                            <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
+                        </fieldset>
+                        <button class="button primary" type="submit">Done</button>
+                    </form>
+                </dialog>
             }
         </header>
 

@@ -116,6 +116,10 @@ export function focusControl(selector) {
   document.querySelector(selector)?.focus();
 }
 
+export function showSettings(dialog) {
+  dialog.showModal();
+}
+
 export function insertLineBreak() {
   const editor = document.querySelector('.recall-editor textarea:not([readonly])');
   if (!editor) return;
@@ -126,7 +130,7 @@ export function insertLineBreak() {
 
 document.addEventListener('keydown', event => {
   const practice = document.querySelector('[data-practice]');
-  if (!practice || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+  if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
 
   const target = event.target;
   if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
