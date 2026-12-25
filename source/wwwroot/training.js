@@ -113,7 +113,10 @@ export function showSelection() {
 }
 
 export function focusControl(selector) {
-  document.querySelector(selector)?.focus();
+  const control = document.querySelector(selector);
+  const attempts = control?.closest('.recall-attempts');
+  if (attempts) attempts.scrollTop = attempts.scrollHeight;
+  control?.focus();
 }
 
 export function showSettings(dialog) {

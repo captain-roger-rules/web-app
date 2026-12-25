@@ -110,16 +110,16 @@
             <span class="mode-name">@(Learning ? "Learn" : "Test")</span>
             @if (Learning)
             {
-                var progress = LearningFor(target);
+                var feedback = LastRecall?.Score switch
+                {
+                    100 => "streak-correct",
+                    null => null,
+                    _ => "streak-reset"
+                };
                 <p class="learning-progress" role="status">
-                    @if (progress.Learned)
-                    {
-                        <span class="learned-badge">Learned</span>
-                    }
-                    else
-                    {
+                    <span @key="LastRecall?.Id" class="@(LearningFor(target).Learned ? "learned-badge" : null) @feedback">
                         @ProgressLabel(target)
-                    }
+                    </span>
                 </p>
             }
             else

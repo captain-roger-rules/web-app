@@ -41,6 +41,7 @@ public partial class Home
     private string Colour = Palette[0];
     private int? Result;
     private int ExerciseId;
+    private TrainingAttempt? LastRecall;
     private bool ShowReference;
     private bool ShowAttempts;
     private bool ShowSolution;
@@ -336,6 +337,7 @@ public partial class Home
         ShowReference = true;
         ShowAttempts = true;
         PastAttempts.Clear();
+        LastRecall = null;
         SubmittedMarks.Clear();
         if (IsRecall(root))
         {
@@ -535,6 +537,7 @@ public partial class Home
         {
             PastAttempts.Add(attempt);
             SubmittedMarks[attempt.Id] = marking!.Parts;
+            LastRecall = alreadyLearned ? null : attempt;
             if (!alreadyLearned && LearningFor(target).Learned) _ = CelebrateAsync();
             ResetAnswer();
         }

@@ -8,8 +8,9 @@
     --muted: #e2ece9;
     --gold: #edbb73;
     --rose: #ff9393;
-    --lights-height: clamp(20px, 5.20833vw, 64px);
-    --menu-inset: clamp(12px, 2vw, 36px);
+    --ui-scale: 1;
+    --lights-height: clamp(20px, 5.20833vw / var(--ui-scale), 64px);
+    --menu-inset: clamp(12px, 2vw / var(--ui-scale), 36px);
     --footer-bottom: calc(var(--lights-height) + 8px);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 16px;
@@ -32,12 +33,16 @@ a { color: inherit; }
 h1, h2, h3, p { margin: 0; }
 h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
 
-#app { min-height: 100svh; isolation: isolate; }
+/* Scale the app on wider screens while keeping the scene viewport-sized. */
+@media (min-width: 761px) {
+    :root { --ui-scale: .85; }
+}
+#app { zoom: var(--ui-scale); isolation: isolate; }
 .app-shell {
-    min-height: 100svh;
-
-    margin: auto;
-    padding: 22px clamp(14px, 4vw, 48px) calc(var(--lights-height) + 14px);
+    /* Stop the scrollable viewport above the fixed lights, even mid-scroll. */
+    height: calc(100dvh / var(--ui-scale) - var(--footer-bottom));
+    overflow-y: auto;
+    padding: 22px clamp(14px, 4vw, 48px) 14px;
 }
 .winter-background {
     position: fixed;
@@ -57,11 +62,10 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
 }
 .home {
     display: grid;
-    height: 100dvh;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-rows: auto minmax(260px, 1fr) auto;
     gap: 12px;
-    padding: 14px var(--menu-inset) var(--footer-bottom);
+    padding: 14px var(--menu-inset) 0;
 }
 .home .notice { position: fixed; top: 0; z-index: 8; }
 .winter-menu, .menu-grid { grid-column: 1 / -1; }
@@ -236,11 +240,16 @@ kbd {
 .history .rule-text { margin-top: 6px; }
 .selection-panel { overflow-wrap: anywhere; }
 
+.practice {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+}
+.exercise-bar, .exercise, .result { width: 100%; max-width: 1040px; margin: 0 auto; }
 .exercise-bar {
     position: relative;
     z-index: 2;
-    max-width: 1040px;
-    margin: 0 auto 14px;
+    margin-bottom: 14px;
     padding: 8px 10px;
     display: flex;
     align-items: center;
@@ -251,10 +260,29 @@ kbd {
     background: var(--panel);
 }
 .learning-progress { margin-inline-start: auto; color: var(--text); font-size: .9rem; font-weight: 650; }
+.streak-correct { animation: fade-green 500ms ease-in-out; }
+@keyframes fade-green {
+    50% { color: #69efaa; }
+}
+.streak-reset {
+    display: inline-block;
+    animation: flash-red 125ms 2, shake 250ms;
+}
+@keyframes flash-red {
+    0%, 70% { color: #ff6262; }
+    100% { color: var(--text); }
+}
+@keyframes shake {
+    10%, 50%, 90% { transform: translateX(-3px); }
+    30%, 70% { transform: translateX(3px); }
+}
 .marking-controls { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; }
 .settings-button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 9px; font-size: .82rem; }
 .settings-button span:first-child { font-size: 1.1rem; line-height: 1; }
-.exercise, .result { max-width: 1040px; margin: 0 auto 14px; }
+.exercise { flex: 1 0 auto; }
+.practice:has(.result) .exercise { flex: none; margin-bottom: 14px; }
+.exercise:has(.recall-editor), .exercise form { display: flex; flex-direction: column; }
+.exercise form { flex: 1 0 auto; }
 h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
 #practice-heading, #practice-result, #write-rule { scroll-margin-top: 78px; }
 .feedback-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; font-size: .9rem; }
@@ -279,11 +307,13 @@ h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georg
 }
 .covered .coverable-content { visibility: hidden; }
 .recall-attempts {
-    --attempt-height: clamp(126px, 21svh, 184px);
+    --attempt-height: clamp(126px, 21svh / var(--ui-scale), 184px);
+    /* Fit the history to the space between the rule and the controls. */
+    contain: size;
+    flex: 1 0 220px;
     display: grid;
     align-content: start;
     gap: 10px;
-    max-height: clamp(220px, 48svh, 448px);
     overflow-y: auto;
     scrollbar-gutter: stable;
     margin-top: 14px;
@@ -301,11 +331,12 @@ h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georg
     font-size: .85rem;
 }
 .recall-editor { position: relative; margin: 14px 0; border-radius: 10px; background: #0d1e25; }
+form > .recall-editor { flex: 1 0 clamp(200px, 36vh, 340px); }
 .recall-editor textarea, .recall-highlight, .saved-recall {
     margin: 0;
     padding: 14px;
     width: 100%;
-    height: clamp(200px, 36vh, 340px);
+    height: 100%;
     border: 1px solid #607d80;
     border-radius: inherit;
     font: 400 1rem/1.56 ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -377,7 +408,10 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     text-shadow: 0 1px 3px #071422;
     font-size: .84rem;
 }
-.app-shell.practice { padding-bottom: calc(var(--footer-bottom) + 4.5rem); }
+/* Reserve space below the panel when the fixed links share its width. */
+@media (max-width: 1224px) {
+    .app-shell.practice { padding-bottom: 4.5rem; }
+}
 .practice .source-links {
     position: fixed;
     right: var(--menu-inset);
@@ -439,7 +473,7 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     .rule-children { margin-inline: 5px 0; padding-left: 5px; }
 }
 @media (max-width: 760px) {
-    .home { height: auto; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; }
+    .home { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; }
     .winter-menu { flex-wrap: wrap; }
     .global-actions { justify-content: start; gap: 6px; }
     .global-actions .button { font-size: .8rem; padding: 6px; }
@@ -455,7 +489,7 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     .home .source-links { grid-area: 4 / 2; }
     .source-links { font-size: .77rem; }
     .feedback-switch { font-size: .84rem; }
-    .app-shell.practice { padding: 10px 8px calc(var(--footer-bottom) + 4.5rem); }
+    .app-shell.practice { padding: 10px 8px 4.5rem; }
     .learning-progress { margin-inline-start: 0; }
 }
 @media (max-width: 600px) {
@@ -482,6 +516,7 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     .captain-greeting img { width: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
+    .streak-reset { animation: flash-red 125ms 2; }
     .celebration i { display: none; }
     .winter-book img { transition: none; }
 }
