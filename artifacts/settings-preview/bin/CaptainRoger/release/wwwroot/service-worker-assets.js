@@ -1,13 +1,13 @@
 self.assetsManifest = {
-  "version": "SNZF4WTZ",
+  "version": "cSP3qnT+",
   "assets": [
     {
-      "hash": "sha256-k/4xsXyHuzlvYEf6vI/EuHsHQe6jchYQrq8wlHSpcLs=",
-      "url": "_framework/CaptainRoger.nr79vcc6v2.wasm"
+      "hash": "sha256-KFrevfSWJGeNT3ul49HrBayDSHFe4NyhOZU0MhXb+4w=",
+      "url": "_framework/CaptainRoger.4hbbzlaak0.wasm"
     },
     {
-      "hash": "sha256-MrJ5G+c+ewUTZmV6VAGq+t1ltZO0bYmpRvs67mqsf5Y=",
-      "url": "_framework/CaptainRoger.u5q7aasrnf.pdb"
+      "hash": "sha256-BVw8tYDvRN/PuN12KwMkbFYocPpX8rMnQLuFQOBSPso=",
+      "url": "_framework/CaptainRoger.vv4d61at2s.pdb"
     },
     {
       "hash": "sha256-Ox5SEg0pbNCN9zhYmUR0Ah39fX2dtPuFgbnvt8+WwYg=",
@@ -798,10 +798,6 @@ self.assetsManifest = {
       "url": "_framework/blazor.webassembly.sqtsbfbg9z.js"
     },
     {
-      "hash": "sha256-r1KQUB+egUle0QGPVQ6Zr5XEoxGEG28HsvckU5eAM7I=",
-      "url": "_framework/dotnet.37fjbly40c.js"
-    },
-    {
       "hash": "sha256-DSsS53pNE/RQ3rBCwlzHd3nO9xKUeKFCkKUfgR//6Es=",
       "url": "_framework/dotnet.js.map"
     },
@@ -820,6 +816,10 @@ self.assetsManifest = {
     {
       "hash": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
       "url": "_framework/dotnet.runtime.l54crp4aof.js"
+    },
+    {
+      "hash": "sha256-xDuTx3QIMg5Dpp+mZjgZ4HOTWm1TJA3IXvf7OV9Uq+s=",
+      "url": "_framework/dotnet.sunscmnzov.js"
     },
     {
       "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -842,7 +842,7 @@ self.assetsManifest = {
       "url": "_framework/netstandard.1j8cebucov.wasm"
     },
     {
-      "hash": "sha256-4z2ABfet5rNdAVMwugJHhlhHrbfzFFC+IMg1PowLAbE=",
+      "hash": "sha256-sRRq8iSWYGDkDiP9LeDCOJ8VhjcKAR5iz/cTGjzzhx0=",
       "url": "css/app.css"
     },
     {
@@ -870,7 +870,7 @@ self.assetsManifest = {
       "url": "icons/favicon-32.png"
     },
     {
-      "hash": "sha256-ZDegOJKGc6f4L+B5ERVozIr8jssFh/1JEDO4RPJ5wZo=",
+      "hash": "sha256-sLJah/pqsxM4Nm24Hy9gP2aIUagOLjJpyzqv3VQQVXo=",
       "url": "index.html"
     },
     {

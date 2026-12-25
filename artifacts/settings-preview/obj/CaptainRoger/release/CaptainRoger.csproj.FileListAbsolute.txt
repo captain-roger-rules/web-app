@@ -206,8 +206,6 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_CJK.tjcz0u77k5.dat
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_EFIGS.tptq2av103.dat
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_no_CJK.lfu7j35m59.dat
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.nr79vcc6v2.wasm
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.u5q7aasrnf.pdb
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\service-worker.js
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\service-worker-assets.js
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\blazor.webassembly.sqtsbfbg9z.js.gz
@@ -417,8 +415,6 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_CJK.tjcz0u77k5.dat.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_EFIGS.tptq2av103.dat.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\icudt_no_CJK.lfu7j35m59.dat.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.nr79vcc6v2.wasm.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.u5q7aasrnf.pdb.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\service-worker.js.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\service-worker-assets.js.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\CaptainRoger.staticwebassets.runtime.json
@@ -851,7 +847,6 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\staticwebassets\htmlassetplaceholders\build\7avq7sbs9n.html
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\service-worker\service-worker-assets.js.build
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\service-worker\service-worker.js.build
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\kg1kjwhk43-{0}-bqf5rt1rwt-bqf5rt1rwt.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\vxckdqg9xd-{0}-0fj9akftz4-0fj9akftz4.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\8tbe4q375k-{0}-kq8xa3cqka-kq8xa3cqka.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\d4fw45wy9s-{0}-dnleotjp49-dnleotjp49.gz
@@ -1062,8 +1057,6 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\bc61ua88wm-{0}-tjcz0u77k5-tjcz0u77k5.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\7yopss9y98-{0}-tptq2av103-tptq2av103.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\epg92wda3r-{0}-lfu7j35m59-lfu7j35m59.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\0y8b1x0cpn-{0}-nr79vcc6v2-nr79vcc6v2.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\3uk2synuxz-{0}-u5q7aasrnf-u5q7aasrnf.gz
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\staticwebassets.build.json
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\staticwebassets.build.json.cache
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\staticwebassets.development.json
@@ -1074,9 +1067,16 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\refint\CaptainRoger.dll
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\CaptainRoger.pdb
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\ref\CaptainRoger.dll
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.37fjbly40c.js
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.37fjbly40c.js.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\dj6lespo4p-{0}-37fjbly40c-37fjbly40c.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\nh7vk5pvxb-{0}-8tga19n28w-8tga19n28w.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\urbbox74rv-{0}-z1r2w9frb1-z1r2w9frb1.gz
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\9s8q1mp5kt-{0}-4l1cbciy5q-4l1cbciy5q.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.4hbbzlaak0.wasm
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.vv4d61at2s.pdb
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.sunscmnzov.js
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.4hbbzlaak0.wasm.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.vv4d61at2s.pdb.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.sunscmnzov.js.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\kg1kjwhk43-{0}-zjgu4makcg-zjgu4makcg.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\0y8b1x0cpn-{0}-4hbbzlaak0-4hbbzlaak0.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\3uk2synuxz-{0}-vv4d61at2s-vv4d61at2s.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\dj6lespo4p-{0}-sunscmnzov-sunscmnzov.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\nh7vk5pvxb-{0}-shzgzipei3-shzgzipei3.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\urbbox74rv-{0}-gnnlfh129y-gnnlfh129y.gz
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\settings-preview\obj\CaptainRoger\release\compressed\9s8q1mp5kt-{0}-avygaql6fv-avygaql6fv.gz

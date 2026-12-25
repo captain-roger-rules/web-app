@@ -379,21 +379,11 @@
                 <img class="@(BookLeft ? "left" : "")" src="menu/blue-book.png" alt="" width="96" height="64" />
             </div>
         }
-        <a href="https://therulesguide.com/" target="_blank" rel="noopener"
-           data-shortcut="@(Mode == "home" ? null : "Alt+W")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+W")">
+        <a href="https://therulesguide.com/" target="_blank" rel="noopener">
             Recall wording on Sporcle
-            @if (Mode != "home")
-            {
-                <kbd aria-hidden="true">Alt+W</kbd>
-            }
         </a>
-        <a href="https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf" target="_blank" rel="noopener"
-           data-shortcut="@(Mode == "home" ? null : "Alt+I")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+I")">
+        <a href="https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf" target="_blank" rel="noopener">
             MCA IRPCS Text
-            @if (Mode != "home")
-            {
-                <kbd aria-hidden="true">Alt+I</kbd>
-            }
         </a>
     </footer>
 
