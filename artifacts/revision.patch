@@ -1,0 +1,1442 @@
+diff --git a/source/Components/RuleRow.razor b/source/Components/RuleRow.razor
+index 43edffe..feb4d31 100644
+--- a/source/Components/RuleRow.razor
++++ b/source/Components/RuleRow.razor
+@@ -2,44 +2,40 @@
+     var status = GetStatus(Rule);
+ }
+ 
+-@if (Rule.Children.Length > 0 || Rule.Section is not null)
+-{
+-    <details class="rule-folder" open="@(DefaultOpen ? true : null)">
+-        <summary class="rule-row @(IsSelected ? "selected" : "")">
+-            <span class="rule-name"><strong>@Rule.DisplayId</strong><span>@Rule.Label</span></span>
+-            <span class="row-progress">
+-                @if (Rule.Section is not null)
+-                {
+-                    @if (status.Learned)
+-                    {
+-                        <span class="learned-badge">Learned</span>
+-                    }
+-                    <span class="coverage" aria-label="@status.Tested of @status.Available tested">@status.Tested/@status.Available</span>
+-                }
+-                <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label" title="@status.Mastery.Label"></span>
+-            </span>
+-            <span class="chevron" aria-hidden="true"></span>
+-        </summary>
+-        <div class="rule-children">
+-            <button class="small-select" type="button" aria-pressed="@IsSelected" @onclick="() => SelectRule.InvokeAsync(Rule)">
+-                Select @Rule.DisplayId
+-            </button>
+-            @foreach (var child in Rule.Children)
+-            {
+-                <RuleRow @key="child.Id" Rule="child" GetStatus="GetStatus" SelectedId="SelectedId" SelectRule="SelectRule" />
+-            }
+-        </div>
+-    </details>
+-}
+-else
+-{
+-    <button class="rule-row rule-leaf @(IsSelected ? "selected" : "")" type="button" aria-pressed="@IsSelected"
+-            @onclick="() => SelectRule.InvokeAsync(Rule)">
+-        <span class="rule-name"><strong>@Rule.Id</strong><span>@Rule.Label</span></span>
+-        <span class="row-progress">
+-            <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label" title="@status.Mastery.Label"></span>
+-        </span>
++<div class="rule-row @(IsSelected ? "selected" : "")" data-id="@Rule.Id" data-wording="@Rule.Text">
++    @if (Rule.Children.Length > 0)
++    {
++        <button class="disclosure" aria-expanded="@(Open ? "true" : "false")" aria-label="Toggle @Rule.DisplayId"
++                @onclick="() => Open = !Open"><span class="chevron"></span></button>
++    }
++    <button class="rule-name" aria-label="Select @Rule.DisplayId @Rule.Label" aria-pressed="@(IsSelected ? "true" : "false")" @onclick="() => SelectRule.InvokeAsync(Rule)">
++        <strong>@Rule.DisplayId</strong><span>@Rule.Label</span>
++        @if (status.Learned)
++        {
++            <span class="learned-badge">Learned</span>
++        }
++        @if (Rule.Section is not null)
++        {
++            <span class="coverage" aria-label="@status.Tested of @status.Available tested">@status.Tested/@status.Available</span>
++        }
+     </button>
++    <div class="row-actions">
++        <button disabled="@Busy" @onclick='() => Act.InvokeAsync((Rule, status.Learned ? "unlearned" : "auto-learn"))'>
++            @(status.Learned ? "Unlearn" : "Auto-Learn")
++        </button>
++        <button disabled="@Busy" @onclick='() => Act.InvokeAsync((Rule, "reset-mastery"))'>Reset Mastery</button>
++    </div>
++    <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label"></span>
++</div>
++@if (Open && Rule.Children.Length > 0)
++{
++    <div class="rule-children">
++        @foreach (var child in Rule.Children)
++        {
++            <RuleRow @key="child.Id" Rule="child" GetStatus="GetStatus" SelectedId="SelectedId"
++                     SelectRule="SelectRule" Act="Act" Busy="Busy" />
++        }
++    </div>
+ }
+ 
+ @code {
+@@ -49,5 +45,10 @@ else
+     [Parameter] public bool DefaultOpen { get; set; }
+     [Parameter] public EventCallback<Rule> SelectRule { get; set; }
+ 
++    [Parameter] public EventCallback<(Rule Node, string Mode)> Act { get; set; }
++    [Parameter] public bool Busy { get; set; }
++    private bool Open;
++    protected override void OnInitialized() => Open = DefaultOpen;
++
+     private bool IsSelected => SelectedId == Rule.Id;
+ }
+diff --git a/source/Pages/Home.razor b/source/Pages/Home.razor
+index fe22ea0..fcbd806 100644
+--- a/source/Pages/Home.razor
++++ b/source/Pages/Home.razor
+@@ -5,7 +5,7 @@
+ 
+ <PageTitle>Captain Roger</PageTitle>
+ 
+-<main class="app-shell" data-practice="@(Mode == "home" ? null : Mode)">
++<main class="app-shell @(Mode == "home" ? "home" : "practice")" data-practice="@(Mode == "home" ? null : Mode)">
+     @if (Error is not null)
+     {
+         <p class="notice error" role="alert">@Error</p>
+@@ -22,15 +22,18 @@
+                 <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="32" height="32" />
+                 @if (Greeting is { } greeting)
+                 {
+-                    <p class="greeting">@greeting</p>
++                    <SpeechBubble Module="Training!" Line="@greeting" />
+                 }
+             </div>
+-            <h1 id="home-title" tabindex="-1">Captain Roger</h1>
++            <div class="actions global-actions">
++                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(false)">⚠ Unlearn All Rules</button>
++                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(true)">⚠ Reset All Mastery</button>
++            </div>
+         </header>
+ 
+         <div class="menu-grid">
+             <section class="panel rules-panel" aria-labelledby="rule-list">
+-                <h2 id="rule-list" tabindex="-1" @ref="RuleBookHeading">Rule book</h2>
++                <h2 id="rule-list" tabindex="-1">Rule book</h2>
+                 @foreach (var section in Rules.GroupBy(rule => rule.Section))
+                 {
+                     <section class="part" aria-label="@section.Key">
+@@ -38,7 +41,8 @@
+                         @foreach (var rule in section)
+                         {
+                             <RuleRow @key="rule.Id" Rule="rule" GetStatus="GetStatus" SelectedId="Selection?.Id"
+-                                     DefaultOpen="@(rule.Id == "1")" SelectRule="SelectAsync" />
++                                     DefaultOpen="@(rule.Id == "1")" SelectRule="SelectAsync" Busy="@(!ProgressReady || Saving)"
++                                     Act="action => ApplyAction(action.Node, action.Mode)" />
+                         }
+                     </section>
+                 }
+@@ -48,7 +52,8 @@
+             {
+                 var root = FindRoot(selected);
+                 var status = GetStatus(selected);
+-                var proficiency = ProficiencyFor(root);
++                var items = ItemsFor(selected).ToArray();
++                var proficiency = items.Select(ProficiencyFor).Min();
+                 <aside class="panel selection-panel" id="selected-rule" aria-labelledby="selection-title">
+                     <div class="selection-number">@selected.DisplayId</div>
+                     <h2 id="selection-title">@selected.Label</h2>
+@@ -62,7 +67,7 @@
+                                 }
+                                 else
+                                 {
+-                                    @RepetitionsToBadge(root, selected)
++                                    @($"{items.Count(item => LearningFor(item).Learned)}/{items.Length} learned")
+                                 }
+                             </dd>
+                         </div>
+@@ -71,15 +76,27 @@
+                         <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
+                     </dl>
+                     <div class="actions selection-actions">
+-                        <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)"
++                        <button type="button" class="button primary" disabled="@(!ProgressReady || Saving || PromptsByRule[root.Id].Length == 0)"
+                                 @onclick="() => StartLearn(selected)">Learn This</button>
+                         <button type="button" class="button" disabled="@(!CanTest(selected) || Saving)"
+                                 @onclick="() => StartTest(selected)">Test This</button>
+                     </div>
+-                    <button type="button" class="text-button" disabled="@(!ProgressReady || Saving)"
+-                            @onclick="() => ToggleLearnedAsync(root)">
+-                        @(status.Learned ? "Clear Learned" : "Auto Learn")
+-                    </button>
++                    @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
++                    {
++                        <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
++                    }
++                    @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
++                    {
++                        <p>Test This draws from learned paragraphs in this branch.</p>
++                    }
++                    <details class="history" @key="root.Id">
++                        <summary>Saved history for @root.DisplayId</summary>
++                        @foreach (var entry in Attempts.Where(a => a.RuleId == root.Id && a.Mode is "learn" or "test").Reverse())
++                        {
++                            <p><strong>@entry.TargetId · @(entry.Mode == "learn" ? "Learn" : "Test") · @entry.Score%</strong> @entry.Date.ToLocalTime().ToString("g")</p>
++                            <div class="rule-text">@entry.Text</div>
++                        }
++                    </details>
+                 </aside>
+             }
+         </div>
+@@ -93,7 +110,7 @@
+             <span class="mode-name">@(Learning ? "Learn" : "Test")</span>
+             @if (Learning)
+             {
+-                var progress = LearningFor(activeRule);
++                var progress = LearningFor(target);
+                 <p class="learning-progress" role="status">
+                     @if (progress.Learned)
+                     {
+@@ -101,19 +118,35 @@
+                     }
+                     else
+                     {
+-                        @RepetitionsToBadge(activeRule, target)
++                        @ProgressLabel(target)
+                     }
+                 </p>
+             }
+-            else if (Current?.Paragraph is not null)
++            else
++            {
++                <TrainingButton Shortcut="Alt+U" Disabled="@Saving" Click="UnlearnCurrent">Unlearn</TrainingButton>
++            }
++            @if (Current?.Question is null)
+             {
+                 <label class="feedback-switch">
+-                    <input type="checkbox" checked="@LiveChecking" disabled="@(Result is not null || Saving)"
++                    <span>Mark in Real Time</span>
++                    <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)" disabled="@(Result is not null || Saving)"
+                            aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
+                     <span class="switch-track" aria-hidden="true"></span>
+-                    <span>@(LiveChecking ? "Live checking" : "Check on Enter")</span>
+-                    <kbd aria-hidden="true">Alt+L</kbd>
++                    <span>Mark when Submitted</span>
++                    <kbd>Alt+L</kbd>
+                 </label>
++                <button class="button" data-shortcut="Alt+M" aria-keyshortcuts="Alt+M" aria-expanded="@(SettingsOpen ? "true" : "false")"
++                        @onclick="() => SettingsOpen = !SettingsOpen">Marking Settings <kbd>Alt+M</kbd></button>
++                @if (SettingsOpen)
++                {
++                    <fieldset class="settings" disabled="@(Saving || Result is not null)">
++                        <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
++                        <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
++                        <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
++                        <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
++                    </fieldset>
++                }
+             }
+         </header>
+ 
+@@ -155,7 +188,7 @@
+                 }
+                 else if (question.Sound is { } signal)
+                 {
+-                    <TrainingButton Shortcut="Alt+P" Click="() => PlaySignalAsync(signal)">Play signal</TrainingButton>
++                    <p class="signal" aria-label="@string.Join(", ", signal.Select(length => length == 1 ? "short" : "prolonged"))">@string.Join(" ", signal.Select(length => length == 1 ? "·" : "–"))</p>
+                 }
+ 
+                 @if (question.Fields is { } fields)
+@@ -199,7 +232,7 @@
+         {
+             <article class="panel exercise">
+                 <p class="exercise-type">@(Learning ? target.DisplayId : "Write the Rule")</p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)</h1>
++                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.Children.Length > 0 ? " (opening)" : "")</h1>
+ 
+                 @if (Learning)
+                 {
+@@ -215,7 +248,7 @@
+                             @(ShowAttempts ? "Hide attempts" : "Show attempts")
+                         </TrainingButton>
+                     </div>
+-                    <div id="rule-reference" class="reference coverable @(ShowReference ? null : "covered")">
++                    <div id="rule-reference" class="reference coverable @(ShowReference ? null : "covered")" aria-hidden="@(ShowReference ? "false" : "true")">
+                         <div class="rule-text coverable-content">@ExpectedText</div>
+                     </div>
+                 }
+@@ -235,8 +268,20 @@
+                                         <span>Attempt @attemptNumber</span>
+                                         <strong>@(attempt.Score == 100 ? "Correct" : $"{attempt.Score}%")</strong>
+                                     </div>
+-                                    <div class="saved-recall coverable @(ShowAttempts ? null : "covered")">
+-                                        <div class="coverable-content rule-text">@attempt.Text</div>
++                                    <div class="saved-recall coverable @(ShowAttempts ? null : "covered")" aria-hidden="@(ShowAttempts ? "false" : "true")">
++                                        <div class="coverable-content rule-text">
++                                            @if (SubmittedMarks.TryGetValue(attempt.Id, out var parts))
++                                            {
++                                                @foreach (var part in parts)
++                                                {
++                                                    <span class="@(part.Wrong ? "wrong" : null)">@part.Text</span>
++                                                }
++                                            }
++                                            else
++                                            {
++                                                @attempt.Text
++                                            }
++                                        </div>
+                                     </div>
+                                 </div>
+                             }
+@@ -308,7 +353,25 @@
+         }
+     }
+ 
++    @if (Celebration is { } message)
++    {
++        <div class="celebration panel" role="status" @key="message">
++            <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="64" height="64" />
++            <div><h2>Learned!</h2><SpeechBubble Module="Training!" Line="@message" /></div>
++            <button aria-label="Dismiss" @onclick="() => Celebration = null">×</button>
++            @for (var i = 0; i < 24; i++)
++            {
++                <i style="left:@(i * 4)%; animation-delay:@(i * 23)ms" aria-hidden="true"></i>
++            }
++        </div>
++    }
+     <footer class="source-links">
++        @if (Mode == "home")
++        {
++            <div class="winter-book" @onpointerenter="() => BookLeft = !BookLeft">
++                <img class="@(BookLeft ? "left" : "")" src="menu/blue-book.png" alt="" width="96" height="64" />
++            </div>
++        }
+         <a href="https://therulesguide.com/" target="_blank" rel="noopener"
+            data-shortcut="@(Mode == "home" ? null : "Alt+W")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+W")">
+             Recall wording on Sporcle
+@@ -317,9 +380,9 @@
+                 <kbd aria-hidden="true">Alt+W</kbd>
+             }
+         </a>
+-        <a href="https://www.imo.org/en/about/conventions/pages/colreg.aspx" target="_blank" rel="noopener"
++        <a href="https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf" target="_blank" rel="noopener"
+            data-shortcut="@(Mode == "home" ? null : "Alt+I")" aria-keyshortcuts="@(Mode == "home" ? null : "Alt+I")">
+-            IMO COLREGs
++            MCA IRPCS Text
+             @if (Mode != "home")
+             {
+                 <kbd aria-hidden="true">Alt+I</kbd>
+@@ -331,7 +394,7 @@
+     {
+         var testAvailable = CanTest();
+         <nav class="home-actions" aria-label="Start training">
+-            <span class="offline-state" role="status">@(OfflineReady ? "Ready offline" : "Progress saved on this device")</span>
++            <span class="offline-state @(OfflineReady ? "ready" : "")" role="status">@(OfflineReady ? "Ready offline" : "Progress saved on this device")</span>
+             <div class="session-start">
+                 <div class="actions">
+                     <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)" @onclick="StartNextLearn">Learn</button>
+@@ -342,10 +405,6 @@
+                     <p>Earn a Learned badge to start Test.</p>
+                 }
+             </div>
+-            <button type="button" class="winter-book" @onclick="JumpToRules">
+-                <img src="menu/blue-book.png" alt="" width="96" height="64" />
+-                <span>Rule book</span>
+-            </button>
+         </nav>
+     }
+ </main>
+diff --git a/source/Pages/Home.razor.cs b/source/Pages/Home.razor.cs
+index 164b913..8ba13c4 100644
+--- a/source/Pages/Home.razor.cs
++++ b/source/Pages/Home.razor.cs
+@@ -7,11 +7,14 @@ namespace CaptainRoger.Pages;
+ 
+ public partial class Home
+ {
++    private static readonly string[] CelebrationLines = ["Nice one, shag!", "Nice one, mush!", "Nice one, hen!"];
+     private static readonly string[] Palette = ["White", "Red", "Green", "Yellow", "Eraser"];
+     private readonly List<TrainingAttempt> Attempts = [];
+     private readonly List<TrainingAttempt> PastAttempts = [];
++    private readonly Dictionary<string, List<TrainingAttempt>> History = [];
+     private readonly Dictionary<string, TrainingAttempt> LatestTests = [];
+-    private readonly Dictionary<string, LearningProgress> LearningByRule = [];
++    private readonly Dictionary<string, LearningProgress> LearningByItem = [];
++    private readonly Dictionary<string, Rule> Nodes = [];
+     private readonly Dictionary<string, Rule> RootsByNode = [];
+     private readonly Dictionary<string, TestPrompt[]> PromptsByRule = [];
+     private readonly Dictionary<string, string> Choices = [];
+@@ -25,7 +28,11 @@ public partial class Home
+     private Rule? TestFocus;
+     private TestPrompt? Current;
+     private IJSObjectReference? Training;
+-    private ElementReference RuleBookHeading;
++    private readonly MarkingSettings Settings = new();
++    private string? Celebration;
++    private bool SettingsOpen;
++    private bool BookLeft;
++    private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
+     private string? FocusTarget;
+     private string? Error;
+     private string? Greeting;
+@@ -40,11 +47,12 @@ public partial class Home
+     private bool LiveChecking;
+     private bool Assisted;
+     private bool Saving;
++    private bool HistoryStarted;
+     private bool ProgressReady;
+     private bool OfflineReady;
+ 
+     private bool Learning => Mode == "learn";
+-    private string ExpectedText => Learning ? Target?.FullText() ?? "" : Current?.Expected ?? "";
++    private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
+     private bool CanSubmit => Result is null && (Current?.Question is { } question
+         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
+         : !string.IsNullOrWhiteSpace(Written));
+@@ -58,6 +66,7 @@ public partial class Home
+             {
+                 foreach (var node in root.DescendantsAndSelf())
+                 {
++                    Nodes.Add(node.Id, node);
+                     RootsByNode.Add(node.Id, root);
+                 }
+ 
+@@ -76,18 +85,21 @@ public partial class Home
+ 
+     protected override async Task OnAfterRenderAsync(bool firstRender)
+     {
+-        if (firstRender)
++        // The first render can precede the HTTP response. Replay needs the item index.
++        if (Rules.Length > 0 && !HistoryStarted)
+         {
++            HistoryStarted = true;
+             try
+             {
+                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
+                 Greeting = await Training.InvokeAsync<string>("openGreeting");
+-                Attempts.AddRange(await Training.InvokeAsync<TrainingAttempt[]>("readAttempts"));
+-                LearningByRule.Clear();
+-                foreach (var attempt in Attempts.Where(attempt => attempt.Mode == "test").OrderBy(attempt => attempt.Date))
++                var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
++                Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
++                foreach (var attempt in Attempts)
+                 {
+-                    LatestTests[attempt.TargetId] = attempt;
++                    ApplyAttempt(attempt);
+                 }
++                await Training.InvokeVoidAsync("observeScene");
+                 _ = CheckOfflineAsync(Training);
+             }
+             catch (JSException)
+@@ -96,7 +108,7 @@ public partial class Home
+             }
+             finally
+             {
+-                ProgressReady = true;
++                ProgressReady = Training is not null && Error is null;
+                 StateHasChanged();
+             }
+         }
+@@ -141,20 +153,81 @@ public partial class Home
+         }
+     }
+ 
+-    private async Task JumpToRules() => await RuleBookHeading.FocusAsync();
+-
+     private TestPrompt[] PromptsFor(Rule selected)
+     {
+         var root = FindRoot(selected);
+         var all = PromptsByRule[root.Id];
+-        if (selected == root || !IsRecall(root))
++        if (selected == root || !IsRecall(root)) return all;
++        var ids = selected.DescendantsAndSelf().Select(node => node.Id).ToHashSet();
++        return all.Where(prompt => ids.Contains(prompt.Id)).ToArray();
++    }
++
++    private IEnumerable<Rule> ItemsFor(Rule? branch)
++    {
++        if (branch is null) return Rules.SelectMany(ItemsFor);
++        return IsRecall(FindRoot(branch)) ? branch.RecallUnits() : [FindRoot(branch)];
++    }
++
++    private void ApplyAttempt(TrainingAttempt attempt)
++    {
++        if (attempt.Mode == "test")
+         {
+-            return all;
++            LatestTests[attempt.TargetId] = attempt;
++            return;
+         }
+-        var descendants = selected.DescendantsAndSelf().ToHashSet();
+-        return all.Where(prompt => prompt.Paragraph is { } paragraph &&
+-            (descendants.Contains(paragraph) ||
+-             paragraph.TestTogether && paragraph.DescendantsAndSelf().Contains(selected))).ToArray();
++
++        // Old manual awards recorded only the root, even for child selections.
++        if (attempt.Mode == "learned") return;
++        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
++        if (attempt.Mode == "learn")
++        {
++            if (!RootsByNode.TryGetValue(attempt.RuleId, out var root)) return;
++            if (!IsRecall(root))
++            {
++                RecordLearn(root, attempt);
++                return;
++            }
++            if (branch is null || FindRoot(branch) != root) return;
++
++            if (attempt.Version < 2 && branch.Children.Length > 0)
++            {
++                foreach (var passage in LegacyHistory.Passages(branch, attempt))
++                {
++                    RecordLearn(Nodes[passage.TargetId], passage);
++                }
++            }
++            else if (branch.Text.Length > 0 && !string.IsNullOrWhiteSpace(attempt.Text))
++            {
++                RecordLearn(branch, attempt);
++            }
++            return;
++        }
++
++        // "*" is reserved for confirmed catalogue-wide actions.
++        if (branch is null && (attempt.TargetId != "*" || attempt.Version < 2)) return;
++        if (attempt.Mode == "reset-mastery")
++        {
++            var prompts = branch is null ? PromptsByRule.Values.SelectMany(group => group) : PromptsFor(branch);
++            foreach (var prompt in prompts) LatestTests.Remove(prompt.Id);
++        }
++        else if (attempt.Mode is "auto-learn" or "unlearned")
++        {
++            foreach (var item in ItemsFor(branch))
++            {
++                LearningByItem[item.Id] = LearningFor(item).Apply(attempt);
++            }
++        }
++    }
++
++    private void RecordLearn(Rule item, TrainingAttempt attempt)
++    {
++        if (!History.TryGetValue(item.Id, out var history))
++        {
++            history = [];
++            History.Add(item.Id, history);
++        }
++        history.Add(attempt);
++        LearningByItem[item.Id] = LearningFor(item).Apply(attempt);
+     }
+ 
+     private RuleStatus GetStatus(Rule node)
+@@ -168,7 +241,7 @@ public partial class Home
+             mastery = new("yellow", "Partly tested");
+         }
+         return new(mastery, tested.Length, prompts.Length, tested.MaxBy(attempt => attempt.Date)?.Date,
+-            LearningFor(FindRoot(node)).Learned);
++            ItemsFor(node).Any() && ItemsFor(node).All(item => LearningFor(item).Learned));
+     }
+ 
+     private static int GradeOrder(Mastery mastery) => mastery.Colour switch
+@@ -196,50 +269,53 @@ public partial class Home
+         };
+     }
+ 
+-    private LearningProgress LearningFor(Rule root)
++    private LearningProgress LearningFor(Rule item) =>
++        LearningByItem.GetValueOrDefault(item.Id, new(0, IsRecall(FindRoot(item)) ? 5 : 1, false));
++
++    private int? ProficiencyFor(Rule item)
+     {
+-        if (!LearningByRule.TryGetValue(root.Id, out var progress))
+-        {
+-            progress = LearningProgress.From(root.Id, IsRecall(root), Attempts);
+-            LearningByRule[root.Id] = progress;
+-        }
+-        return progress;
++        var tests = IsRecall(FindRoot(item))
++            ? LatestTests.GetValueOrDefault(item.Id)?.Score
++            : PromptsFor(item).Select(prompt => LatestTests.GetValueOrDefault(prompt.Id)?.Score).Min();
++        return tests ?? History.GetValueOrDefault(item.Id)?.LastOrDefault()?.Score;
++    }
++
++    private string ProgressLabel(Rule item)
++    {
++        var progress = LearningFor(item);
++        return progress.Learned ? "Learned" : $"{progress.Streak}/{progress.Required} correct answers until learned";
+     }
+ 
+-    private int? ProficiencyFor(Rule root)
++    private Task<TrainingAttempt?> ApplyAction(Rule? branch, string action) =>
++        SaveAsync(branch is null ? "*" : FindRoot(branch).Id, branch?.Id ?? "*", action, 0, false, "");
++
++    private async Task ResetAll(bool mastery)
+     {
+-        var weakestTest = PromptsByRule[root.Id]
+-            .Select(prompt => LatestTests.GetValueOrDefault(prompt.Id)?.Score)
+-            .Min();
+-        return weakestTest ?? Attempts.Where(attempt => attempt.RuleId == root.Id && attempt.Mode == "learn" &&
+-            (!IsRecall(root) || attempt.TargetId == root.Id)).MaxBy(attempt => attempt.Date)?.Score;
++        var message = mastery
++            ? "Reset all Test ratings? Learned badges, streaks and saved attempts will be kept."
++            : "Unlearn all rules and clear every Learn streak? Test ratings and saved attempts will be kept.";
++        if (await JS.InvokeAsync<bool>("confirm", message))
++            await ApplyAction(null, mastery ? "reset-mastery" : "unlearned");
+     }
+ 
+-    private string RepetitionsToBadge(Rule root, Rule target)
++    private async Task UnlearnCurrent()
+     {
+-        var remaining = LearningFor(root).Remaining;
+-        if (!IsRecall(root))
++        if (Target is { } item && await ApplyAction(item, "unlearned") is not null)
+         {
+-            return "1 correct answer to Learned";
++            TestQueue.Clear();
++            NextTest();
+         }
+-        var repetitions = remaining == 1 ? "repetition" : "repetitions";
+-        var scope = root == target ? "" : $" of the full {root.DisplayId}";
+-        return $"{remaining} correct {repetitions}{scope} to Learned";
+     }
+ 
+-    private Task ToggleLearnedAsync(Rule root) =>
+-        SaveAsync(root.Id, root.Id, LearningFor(root).Learned ? "unlearned" : "learned", 0, false, "");
++    private Rule? Weakest(Rule? branch) => ItemsFor(branch)
++        .Where(item => PromptsByRule[FindRoot(item).Id].Length > 0)
++        .OrderBy(item => ProficiencyFor(item) ?? 0)
++        .ThenBy(item => LearningFor(item).Learned)
++        .FirstOrDefault();
+ 
+     private void StartNextLearn()
+     {
+-        var candidate = Rules.Where(rule => PromptsByRule[rule.Id].Length > 0)
+-            .OrderBy(rule => ProficiencyFor(rule) ?? 0)
+-            .ThenBy(rule => LearningFor(rule).Learned)
+-            .FirstOrDefault();
+-        if (candidate is not null)
+-        {
+-            StartLearn(candidate);
+-        }
++        if (Weakest(null) is { } item) StartLearn(item);
+     }
+ 
+     private void StartLearn(Rule selected)
+@@ -249,22 +325,24 @@ public partial class Home
+             return;
+         }
+         var root = FindRoot(selected);
+-        if (PromptsByRule[root.Id].Length == 0)
++        var target = IsRecall(root) && selected.Text.Length == 0 ? Weakest(selected) : selected;
++        if (target is null || PromptsByRule[root.Id].Length == 0)
+         {
+             return;
+         }
+ 
+         Mode = "learn";
+         ActiveRule = root;
++        SettingsOpen = false;
+         ShowReference = true;
+         ShowAttempts = true;
+         PastAttempts.Clear();
++        SubmittedMarks.Clear();
+         if (IsRecall(root))
+         {
+-            Target = selected;
++            Target = target;
+             Current = null;
+-            PastAttempts.AddRange(Attempts.Where(attempt => attempt.Mode == "learn" && attempt.TargetId == selected.Id)
+-                .OrderBy(attempt => attempt.Date).ThenBy(attempt => attempt.Id, StringComparer.Ordinal));
++            PastAttempts.AddRange(History.GetValueOrDefault(Target.Id) ?? []);
+             ResetAnswer();
+         }
+         else
+@@ -273,11 +351,13 @@ public partial class Home
+         }
+     }
+ 
+-    private bool IsTestable(Rule root) => LearningFor(root).Learned && PromptsByRule[root.Id].Length > 0;
++    private IEnumerable<TestPrompt> Eligible(Rule? branch)
++    {
++        var prompts = branch is null ? PromptsByRule.Values.SelectMany(group => group) : PromptsFor(branch);
++        return prompts.Where(prompt => LearningFor(prompt.Paragraph ?? prompt.Rule).Learned);
++    }
+ 
+-    private bool CanTest(Rule? selected = null) => ProgressReady && (selected is { } target
+-        ? IsTestable(FindRoot(target)) && PromptsFor(target).Length > 0
+-        : Rules.Any(IsTestable));
++    private bool CanTest(Rule? selected = null) => ProgressReady && Eligible(selected).Any();
+ 
+     private void StartTest(Rule? selected = null)
+     {
+@@ -285,6 +365,7 @@ public partial class Home
+         {
+             return;
+         }
++        SettingsOpen = false;
+         TestFocus = selected;
+         Mode = "test";
+         TestQueue.Clear();
+@@ -295,9 +376,7 @@ public partial class Home
+     {
+         if (TestQueue.Count == 0)
+         {
+-            var prompts = TestFocus is { } focus
+-                ? PromptsFor(focus)
+-                : Rules.Where(IsTestable).Select(rule => RandomPrompt(PromptsByRule[rule.Id])).ToArray();
++            var prompts = Eligible(TestFocus).ToArray();
+             Random.Shared.Shuffle(prompts);
+             foreach (var item in prompts)
+             {
+@@ -365,7 +444,7 @@ public partial class Home
+         Result = null;
+         Marked = [];
+         ShowSolution = false;
+-        Assisted = Mode == "test" && LiveChecking;
++        Assisted = Mode == "test" && Current?.Paragraph is not null && LiveChecking;
+         Choices.Clear();
+         Placed.Clear();
+         Colour = Palette[0];
+@@ -379,22 +458,25 @@ public partial class Home
+         {
+             return;
+         }
++        Celebration = null;
+         Mode = "home";
+         Current = null;
+-        FocusTarget = "#home-title";
++        FocusTarget = "#rule-list";
+     }
+ 
++    private void RefreshMarks() => UpdateText(Written);
++
+     private void ChangeLive(ChangeEventArgs change)
+     {
+-        LiveChecking = change.Value is true;
+-        Assisted |= LiveChecking;
++        LiveChecking = change.Value is not true;
++        Assisted |= Mode == "test" && LiveChecking;
+         UpdateText(Written);
+     }
+ 
+     private void UpdateText(string text)
+     {
+         Written = text;
+-        Marked = Learning || LiveChecking ? RecallMarking.Check(Written, ExpectedText, live: true).Parts : [new(Written)];
++        Marked = LiveChecking ? RecallMarking.Check(Written, ExpectedText, live: true, Settings).Parts : [new(Written)];
+     }
+ 
+     private void PlaceLamp((int Row, int Column) position)
+@@ -414,11 +496,15 @@ public partial class Home
+         }
+     }
+ 
+-    private async Task PlaySignalAsync(int[] lengths)
++    private async Task CelebrateAsync()
+     {
+-        if (Training is not null)
++        var line = Celebration = CelebrationLines[Random.Shared.Next(CelebrationLines.Length)];
++        StateHasChanged();
++        await Task.Delay(3200);
++        if (Celebration == line)
+         {
+-            await Training.InvokeVoidAsync("playBlasts", lengths);
++            Celebration = null;
++            StateHasChanged();
+         }
+     }
+ 
+@@ -430,8 +516,9 @@ public partial class Home
+         }
+ 
+         var question = Current?.Question;
+-        var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false) : null;
++        var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false, Settings) : null;
+         var score = marking?.Score ?? question!.Score(Choices, Placed);
++        var alreadyLearned = LearningFor(target).Learned;
+         var attempt = await SaveAsync(root.Id, question?.Id ?? target.Id, Mode, score, Assisted, Written);
+         if (attempt is null)
+         {
+@@ -441,6 +528,8 @@ public partial class Home
+         if (Learning && question is null)
+         {
+             PastAttempts.Add(attempt);
++            SubmittedMarks[attempt.Id] = marking!.Parts;
++            if (!alreadyLearned && LearningFor(target).Learned) _ = CelebrateAsync();
+             ResetAnswer();
+         }
+         else
+@@ -456,23 +545,19 @@ public partial class Home
+ 
+     private async Task<TrainingAttempt?> SaveAsync(string ruleId, string targetId, string mode, int score, bool assisted, string text)
+     {
+-        if (Saving || Training is null)
++        if (Saving || Training is null || !ProgressReady)
+         {
+             return null;
+         }
+         Saving = true;
+         Error = null;
+         var attempt = new TrainingAttempt(Guid.NewGuid().ToString("N"), ruleId, targetId,
+-            DateTimeOffset.UtcNow, mode, score, assisted, text);
++            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 2);
+         try
+         {
+             await Training.InvokeVoidAsync("saveAttempt", attempt);
+             Attempts.Add(attempt);
+-            LearningByRule.Remove(ruleId);
+-            if (mode == "test")
+-            {
+-                LatestTests[targetId] = attempt;
+-            }
++            ApplyAttempt(attempt);
+             return attempt;
+         }
+         catch (JSException)
+diff --git a/source/Training/Catalogue.cs b/source/Training/Catalogue.cs
+index f53330a..5a99a1b 100644
+--- a/source/Training/Catalogue.cs
++++ b/source/Training/Catalogue.cs
+@@ -29,11 +29,6 @@ public sealed record Rule(
+             yield return this;
+         }
+ 
+-        if (TestTogether)
+-        {
+-            yield break;
+-        }
+-
+         foreach (var child in Children)
+         {
+             foreach (var paragraph in child.RecallUnits())
+@@ -100,8 +95,8 @@ public sealed record PracticalQuestion(
+ public sealed record TestPrompt(Rule Rule, Rule? Paragraph, PracticalQuestion? Question)
+ {
+     public string Id => Paragraph?.Id ?? Question!.Id;
+-    public string Expected => Paragraph is { TestTogether: true } ? Paragraph.FullText() : Paragraph?.Text ?? "";
+-    public string PromptLabel => Paragraph is { Children.Length: > 0, Section: not null }
+-        ? $"{Paragraph.Id} (opening)"
++    public string Expected => Paragraph?.Text ?? "";
++    public string PromptLabel => Paragraph is { Children.Length: > 0 }
++        ? $"{Paragraph.DisplayId} (opening)"
+         : Paragraph?.Id ?? Rule.DisplayId;
+ }
+diff --git a/source/Training/Progress.cs b/source/Training/Progress.cs
+index 7301c45..d62d5a5 100644
+--- a/source/Training/Progress.cs
++++ b/source/Training/Progress.cs
+@@ -2,32 +2,54 @@ namespace CaptainRoger.Training;
+ 
+ public sealed record TrainingAttempt(
+     string Id, string RuleId, string TargetId, DateTimeOffset Date,
+-    string Mode, int Score, bool Assisted, string Text);
++    string Mode, int Score, bool Assisted, string Text, int Version = 1);
+ 
+ public readonly record struct LearningProgress(int Streak, int Required, bool Learned)
+ {
+-    public int Remaining => Learned ? 0 : Required - Streak;
++    public LearningProgress Apply(TrainingAttempt attempt) => attempt.Mode switch
++    {
++        "auto-learn" => new(0, Required, true),
++        "unlearned" => new(0, Required, false),
++        "learn" when !Learned && attempt.Score == 100 => new(Streak + 1, Required, Streak + 1 == Required),
++        "learn" when !Learned => new(0, Required, false),
++        _ => this
++    };
++}
+ 
+-    public static LearningProgress From(string ruleId, bool recall, IEnumerable<TrainingAttempt> attempts)
++public static class LegacyHistory
++{
++    // Match old branch answers to the catalogue's numbered lines. A missing
++    // line provides no evidence about the child. Keep the original in storage.
++    public static IEnumerable<TrainingAttempt> Passages(Rule branch, TrainingAttempt attempt)
+     {
+-        var required = recall ? 5 : 1;
+-        var streak = 0;
+-        var learned = false;
+-        foreach (var attempt in attempts.Where(attempt => attempt.RuleId == ruleId)
+-                     .OrderBy(attempt => attempt.Date).ThenBy(attempt => attempt.Id, StringComparer.Ordinal))
++        var lines = attempt.Text.ReplaceLineEndings("\n").Split('\n');
++        var reference = branch.FullText().Split('\n');
++        var items = branch.RecallUnits().ToArray();
++        if (reference.Length != items.Length) yield break;
++        var markers = items.Select((item, index) => reference[index][..^item.Text.Length]).ToArray();
++        var complete = lines.Length == items.Length && markers.Select((prefix, index) =>
++            lines[index].StartsWith(prefix, StringComparison.Ordinal)).All(matches => matches);
++
++        for (var i = 0; i < items.Length; i++)
+         {
+-            if (attempt.TargetId == ruleId && (attempt.Mode is "learned" or "unlearned"))
++            var item = items[i];
++            var marker = markers[i];
++            string answer;
++            if (complete || marker.Length == 0)
+             {
+-                learned = attempt.Mode == "learned";
+-                streak = 0;
++                answer = lines[i][marker.Length..];
+             }
+-            else if (!learned && attempt.Mode == "learn" && (!recall || attempt.TargetId == ruleId))
++            else
+             {
+-                streak = attempt.Score == 100 ? streak + 1 : 0;
+-                learned = streak == required;
++                if (markers.Count(prefix => prefix == marker) != 1) continue;
++                var matches = lines.Where(line => line.StartsWith(marker, StringComparison.Ordinal)).ToArray();
++                if (matches.Length != 1) continue;
++                answer = matches[0][marker.Length..];
+             }
++            if (string.IsNullOrWhiteSpace(answer)) continue;
++            var score = RecallMarking.Check(answer, item.Text, false).Score;
++            yield return attempt with { TargetId = item.Id, Text = answer, Score = score };
+         }
+-        return new(streak, required, learned);
+     }
+ }
+ 
+diff --git a/source/Training/RecallMarking.cs b/source/Training/RecallMarking.cs
+index 16147e0..3b93984 100644
+--- a/source/Training/RecallMarking.cs
++++ b/source/Training/RecallMarking.cs
+@@ -5,6 +5,14 @@ namespace CaptainRoger.Training;
+ public sealed record MarkedText(string Text, bool Wrong = false);
+ public sealed record RecallResult(IReadOnlyList<MarkedText> Parts, int Score);
+ 
++public sealed class MarkingSettings
++{
++    public bool Capitalisation { get; set; } = true;
++    public bool Punctuation { get; set; } = true;
++    public bool AlternateSpellings { get; set; }
++    public bool OxfordCommas { get; set; } = true;
++}
++
+ public static partial class RecallMarking
+ {
+     [GeneratedRegex(@"[^\s]+|\n")]
+@@ -15,13 +23,64 @@ public static partial class RecallMarking
+     private static string NormaliseQuotes(string value) =>
+         value.Replace('‘', '\'').Replace('’', '\'').Replace('“', '"').Replace('”', '"');
+ 
+-    public static RecallResult Check(string written, string expected, bool live)
++    [GeneratedRegex(@"[^\p{P}\s]+")]
++    private static partial Regex WordPattern();
++
++    private static readonly Dictionary<string, string> Spellings = new(StringComparer.OrdinalIgnoreCase)
++    {
++        ["exonorate"] = "exonerate",
++        ["maneuver"] = "manoeuvre", ["maneuvering"] = "manoeuvring",
++        ["maneuverability"] = "manoeuvrability", ["draft"] = "draught",
++        ["authorized"] = "authorised", ["organization"] = "organisation",
++        ["signaling"] = "signalling", ["maneuvers"] = "manoeuvres",
++        ["maneuvered"] = "manoeuvred", ["favoring"] = "favouring", ["harbors"] = "harbours",
++        ["meters"] = "metres", ["meter"] = "metre", ["color"] = "colour",
++        ["recognized"] = "recognised", ["recognizable"] = "recognisable",
++        ["center"] = "centre", ["favor"] = "favour", ["defense"] = "defence"
++    };
++
++    private static string StandardSpelling(Match match)
++    {
++        var word = match.Value;
++        if (!Spellings.TryGetValue(word, out var standard)) return word;
++        if (word.All(char.IsUpper)) return standard.ToUpperInvariant();
++        if (char.IsUpper(word[0])) return char.ToUpperInvariant(standard[0]) + standard[1..];
++        return standard;
++    }
++
++    private static string[] Tokens(MatchCollection tokens, MarkingSettings settings)
++    {
++        var values = tokens.Select(token => NormaliseQuotes(token.Value)).ToArray();
++        var earlierComma = false;
++        for (var i = 0; i < values.Length; i++)
++        {
++            var value = values[i];
++            // Only a list can have a serial comma. Keep commas joining clauses
++            // and commas earlier in the list significant.
++            if (settings.OxfordCommas && earlierComma && value.EndsWith(',') && i + 2 < values.Length &&
++                values[i + 1].ToLowerInvariant() is "and" or "or" or "nor" && values[i + 2] != "\n")
++            {
++                value = value[..^1];
++            }
++            if (value.EndsWith(',')) earlierComma = true;
++            if (value == "\n" || value.EndsWith('.') || value.EndsWith(';') || value.EndsWith(':'))
++                earlierComma = false;
++            if (!settings.Punctuation)
++                value = string.Concat(value.Where(c => !char.IsPunctuation(c)));
++            if (settings.AlternateSpellings) value = WordPattern().Replace(value, StandardSpelling);
++            values[i] = settings.Capitalisation ? value : value.ToLowerInvariant();
++        }
++        return values;
++    }
++
++    public static RecallResult Check(string written, string expected, bool live, MarkingSettings? settings = null)
+     {
+         written = NormaliseBreaks(written);
+         var answer = TokenPattern().Matches(written);
+         var target = TokenPattern().Matches(NormaliseBreaks(expected));
+-        var actualText = answer.Select(token => NormaliseQuotes(token.Value)).ToArray();
+-        var expectedText = target.Select(token => NormaliseQuotes(token.Value)).ToArray();
++        settings ??= new();
++        var actualText = Tokens(answer, settings);
++        var expectedText = Tokens(target, settings);
+         var lastWordIsOpen = written.Length > 0 && !char.IsWhiteSpace(written[^1]);
+         var costs = new ushort[answer.Count + 1, target.Count + 1];
+         for (var i = 0; i <= answer.Count; i++)
+diff --git a/source/wwwroot/css/app.css b/source/wwwroot/css/app.css
+index 59e3c76..b322062 100644
+--- a/source/wwwroot/css/app.css
++++ b/source/wwwroot/css/app.css
+@@ -1,11 +1,11 @@
+ :root {
+     color-scheme: dark;
+     --ink: #101d30;
+-    --panel: #14263bf2;
++    --panel: #14263b80;
+     --panel-raised: #20384c;
+     --line: #435b6d;
+     --text: #f6f1df;
+-    --muted: #b1c2bd;
++    --muted: #e2ece9;
+     --gold: #edbb73;
+     --rose: #ff9393;
+     --lights-height: clamp(20px, 5.20833vw, 64px);
+@@ -33,13 +33,13 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+ #app { min-height: 100svh; isolation: isolate; }
+ .app-shell {
+     min-height: 100svh;
+-    max-width: 1180px;
++
+     margin: auto;
+     padding: 22px clamp(14px, 4vw, 48px) calc(var(--lights-height) + 14px);
+ }
+ .winter-background {
+     position: fixed;
+-    inset: 0;
++    inset: 0 0 -16px;
+     z-index: -1;
+     background: #172a46 url("../menu/winter-bg.webp") center 79% / cover no-repeat;
+     image-rendering: pixelated;
+@@ -53,13 +53,20 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+     background: url("../menu/christmas-lights.png") center bottom / auto 100% repeat-x;
+     image-rendering: pixelated;
+ }
+-.winter-menu {
++.home {
+     display: grid;
++    height: 100dvh;
+     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+-    align-items: center;
+-    gap: clamp(12px, 2vw, 24px);
+-    margin-bottom: 18px;
+-}
++    grid-template-rows: auto minmax(260px, 1fr) auto;
++    gap: 12px;
++    padding: 14px clamp(12px, 2vw, 36px) calc(var(--lights-height) + 8px);
++}
++.home .notice { position: fixed; top: 0; z-index: 8; }
++.winter-menu, .menu-grid { grid-column: 1 / -1; }
++.winter-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
++.global-actions { justify-content: end; }
++.global-actions .button.danger { background: #882639; border-color: #ff9a97; color: white; }
++.global-actions .button.danger:hover:enabled { background: #ad3442; }
+ .captain-greeting {
+     display: flex;
+     align-items: center;
+@@ -94,61 +101,42 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+     border-left: 2px solid #192946;
+     transform: translateY(-50%) rotate(45deg);
+ }
+-.winter-menu h1 {
+-    color: #fff2d7;
+-    font: 700 clamp(2.15rem, 5.5vw, 4.7rem)/1.04 Georgia, serif;
+-    letter-spacing: -.04em;
+-    text-align: center;
+-    text-shadow: 0 2px #0e1b33, 0 4px 18px #0e1b33cc;
+-}
+-.home-actions {
+-    position: sticky;
+-    bottom: max(10px, calc(var(--lights-height) - 8px));
+-    z-index: 3;
+-    display: grid;
+-    grid-template-columns: minmax(0, 1fr) auto minmax(80px, 1fr);
+-    align-items: center;
+-    gap: 12px;
+-    margin-top: 14px;
+-    padding: 10px clamp(12px, 2vw, 22px);
+-    border: 1px solid var(--line);
+-    border-radius: 14px;
+-    background: #14263bf5;
+-    box-shadow: 0 4px 16px #0b1625a8;
+-}
+-.session-start .actions { justify-content: center; }
++.home-actions { display: contents; }
++.session-start { grid-area: 3 / 1; align-self: center; }
+ .session-start .button { min-width: 6rem; }
+-.session-start p { margin-top: 4px; color: var(--muted); text-align: center; font-size: .84rem; }
+-.winter-book {
+-    display: grid;
++.session-start p { margin: 4px 0 0; font-size: .85rem; }
++.offline-state {
++    color: #d2e4d6;
++    font-size: .84rem;
++    grid-area: 3 / 2;
++    align-self: center;
++    background: var(--panel);
++    padding: 8px 12px;
++    border-radius: 9px;
++}
++.ready::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; background: #68ea97; border-radius: 50%; }
++.home .source-links {
++    grid-area: 3 / 3;
+     justify-self: end;
+-    justify-items: center;
+-    gap: 5px;
+-    padding: 4px;
+-    border: 0;
++    align-self: center;
++    align-items: end;
++    flex-direction: column;
++    gap: 3px;
++    margin: 0;
++    padding: 0 4px;
+     background: transparent;
++    color: var(--text);
++    text-shadow: 0 1px 3px #071422;
+ }
+-.winter-book img {
+-    display: block;
+-    width: 56px;
+-    height: auto;
+-    transform: rotate(10deg);
+-    image-rendering: pixelated;
+-    box-shadow: 3px 4px #0d1830b3;
+-}
+-.winter-book span {
+-    color: #fff2d7;
+-    font-size: .875rem;
+-    font-weight: 700;
+-}
+-.winter-book:hover span { text-decoration: underline; }
++.winter-book { margin: 0 12px 4px 0; }
++.winter-book img { display: block; width: 68px; height: auto; transform: rotate(10deg); image-rendering: pixelated; transition: transform .24s; pointer-events: none; }
++.winter-book img.left { transform: rotate(-10deg); }
+ @media (min-width: 1100px) {
+     .captain-greeting img { width: 64px; }
+ }
+ 
+-.offline-state { color: #d2e4d6; font-size: .84rem; }
+ .actions, .exercise-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+-.button, .text-button, .small-select, .choice {
++.button, .choice {
+     border-radius: 9px;
+     font-weight: 720;
+ }
+@@ -172,13 +160,14 @@ kbd {
+ .primary { border-color: #ffe1a5; background: var(--gold); color: #20261e; }
+ .primary:hover:enabled { background: #ffd594; }
+ .quiet { background: transparent; }
+-.text-button, .small-select { border: 0; background: transparent; color: var(--gold); padding: 9px 0; text-align: left; }
+-.text-button:hover, .small-select:hover { text-decoration: underline; }
+ 
+-.menu-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr); align-items: start; gap: 16px; }
++.menu-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr); align-items: stretch; gap: 16px; min-height: 0; }
+ .panel { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); padding: clamp(16px, 3vw, 24px); }
+-.rules-panel { max-height: clamp(280px, 60svh, 560px); overflow: auto; scrollbar-gutter: stable; }
+-.selection-panel { position: sticky; top: 14px; }
++.rules-panel, .selection-panel { min-height: 0; overflow: auto; scrollbar-gutter: stable; }
++.history { margin-top: 16px; font-size: .875rem; }
++.history summary { cursor: pointer; color: var(--gold); }
++.history p { margin-top: 12px; }
++.own-progress { margin: 12px 0; }
+ .selection-panel h2 { margin-top: 3px; }
+ .selection-number, .exercise-type, .mode-name, .part h3 {
+     color: var(--gold);
+@@ -193,23 +182,40 @@ kbd {
+     min-height: 44px;
+     display: flex;
+     align-items: center;
+-    gap: 10px;
+-    padding: 8px 10px;
++    gap: 7px;
++    padding: 4px;
+     border: 1px solid transparent;
++    border-bottom-color: #abc2d529;
+     border-radius: 8px;
+     background: transparent;
+     text-align: left;
+     cursor: pointer;
+ }
+-.rule-row::-webkit-details-marker { display: none; }
+-.rule-folder { border-top: 1px solid #365054; }
+-.rule-folder summary { list-style: none; }
+-.rule-row:hover, .rule-row.selected { background: var(--panel-raised); }
++.rule-row button { border: 0; background: transparent; padding: 5px; }
++.disclosure { width: 32px; min-height: 36px; flex: none; }
++.rule-row .rule-name { text-align: left; min-height: 36px; align-content: center; overflow-wrap: anywhere; min-width: 0; }
++.row-actions { display: flex; flex-wrap: wrap; justify-content: end; visibility: hidden; font-size: .79rem; }
++.row-actions button { min-height: 36px; color: #ffdb9d; font-weight: 650; }
++.row-actions button:hover { text-decoration: underline; }
++.rule-row:is(:hover, :focus-within) .row-actions { visibility: visible; }
++.rule-row:focus-within { outline: 1px solid var(--gold); }
++.wording-tip {
++    position: fixed;
++    pointer-events: none;
++    z-index: 10;
++    background: #0c2036ed;
++    max-width: min(45ch, 90vw);
++    padding: 10px 14px;
++    border: 1px solid var(--gold);
++    border-radius: 8px;
++    white-space: pre-wrap;
++}
++.rule-row:hover, .rule-row.selected, .rule-row:focus-within { background: var(--panel-raised); }
+ .rule-row.selected { border-color: #668777; }
+ .rule-name { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; }
+ .rule-name strong { font-family: ui-monospace, monospace; color: var(--text); white-space: nowrap; }
+ .rule-name span { color: var(--muted); }
+-.row-progress { display: flex; gap: 8px; align-items: center; }
++.rule-name .learned-badge { color: #c5f6dc; }
+ .coverage { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+ .learned-badge {
+     display: inline-block;
+@@ -222,11 +228,9 @@ kbd {
+     font-weight: 750;
+     white-space: nowrap;
+ }
+-.chevron { width: 8px; height: 8px; margin: -3px 3px 0 0; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+-details[open] > summary > .chevron { transform: rotate(45deg); }
++.chevron { display: inline-block; width: 8px; height: 8px; margin: -3px 3px 0 0; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
++.disclosure[aria-expanded="true"] .chevron { transform: rotate(45deg); }
+ .rule-children { margin: 0 8px 6px 13px; padding: 0 0 2px 9px; border-left: 1px solid #526c6d; }
+-.rule-children .rule-leaf { min-height: 42px; }
+-.small-select { margin-left: 10px; }
+ .status-light { display: inline-block; flex: none; width: 11px; height: 11px; border: 1px solid #a5b8b6; border-radius: 50%; }
+ .black { background: #0a141b; }
+ .red { background: #eb6b68; border-color: #ff9c9e; }
+@@ -238,12 +242,13 @@ details[open] > summary > .chevron { transform: rotate(45deg); }
+ .progress-list dt { color: var(--muted); }
+ .progress-list dd { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 690; }
+ .selection-actions { margin-bottom: 4px; }
++.history .rule-text { margin-top: 6px; }
++.selection-panel { overflow-wrap: anywhere; }
+ 
+ .exercise-bar {
+-    position: sticky;
+-    top: 0;
++    position: relative;
+     z-index: 2;
+-    max-width: 810px;
++    max-width: 1040px;
+     margin: 0 auto 14px;
+     padding: 8px 10px;
+     display: flex;
+@@ -252,11 +257,11 @@ details[open] > summary > .chevron { transform: rotate(45deg); }
+     flex-wrap: wrap;
+     border: 1px solid var(--line);
+     border-radius: 12px;
+-    background: #14263bf5;
++    background: var(--panel);
+ }
+ .learning-progress { margin-inline-start: auto; color: var(--text); font-size: .9rem; font-weight: 650; }
+ .exercise-bar .feedback-switch { margin-left: auto; }
+-.exercise, .result { max-width: 810px; margin: 0 auto 14px; }
++.exercise, .result { max-width: 1040px; margin: 0 auto 14px; }
+ h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
+ #practice-heading, #practice-result, #write-rule { scroll-margin-top: 78px; }
+ .feedback-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; }
+@@ -376,7 +381,7 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
+     flex-wrap: wrap;
+     gap: 6px 16px;
+     border-radius: 5px;
+-    background: #112338df;
++    background: var(--panel);
+     color: var(--muted);
+     font-size: .84rem;
+ }
+@@ -387,21 +392,81 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
+ #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; width: 100%; padding: 12px; z-index: 100; background: #442d34; }
+ #blazor-error-ui .dismiss { float: right; cursor: pointer; }
+ 
++.settings { display: flex; flex-wrap: wrap; gap: 10px; }
++.settings label { padding: 5px; cursor: pointer; }
++.signal { font: bold 2.4rem monospace; color: var(--gold); }
++.celebration {
++    pointer-events: none;
++    display: flex;
++    align-items: center;
++    gap: 14px;
++    position: fixed;
++    inset: 50% auto auto 50%;
++    transform: translate(-50%, -50%);
++    width: max-content;
++    max-width: 95vw;
++    z-index: 8;
++    backdrop-filter: blur(14px);
++}
++.celebration img { image-rendering: pixelated; }
++.celebration .greeting { width: fit-content; margin-top: 6px; }
++.celebration button { pointer-events: auto; }
++.settings input:focus-visible { outline: 2px solid var(--gold); }
++.settings { flex-basis: 100%; }
++.celebration button { align-self: start; background: transparent; border: 0; font-size: 1.5rem; }
++.celebration i { position: absolute; top: 0; width: 6px; height: 10px; background: var(--gold); pointer-events: none; animation: scatter 1.6s both; }
++.celebration i:nth-child(even) { background: #89efbb; }
++.celebration i:nth-child(3n) { background: var(--rose); }
++@keyframes scatter {
++    from { transform: translateY(-80px) rotate(0); }
++    to { transform: translateY(220px) rotate(360deg); opacity: 0; }
++}
++@media (hover: none), (any-pointer: coarse), (max-width: 760px) {
++    .row-actions { visibility: visible; }
++}
++@media (max-width: 900px) {
++    .row-actions { flex: 0 0 100px; flex-direction: column; }
++    .row-actions button { padding: 2px; min-height: 30px; }
++    .rule-children { margin-inline: 5px 0; padding-left: 5px; }
++}
+ @media (max-width: 760px) {
+-    .app-shell { padding-top: 14px; }
+-    .winter-menu { grid-template-columns: minmax(0, 1fr); gap: 10px; }
++    .home { height: auto; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; }
++    .winter-menu { flex-wrap: wrap; }
++    .global-actions { justify-content: start; gap: 6px; }
++    .global-actions .button { font-size: .8rem; padding: 6px; }
+     .menu-grid { grid-template-columns: minmax(0, 1fr); }
+-    .rules-panel { max-height: clamp(245px, 44svh, 390px); }
++    .rules-panel { height: max(265px, 44dvh); padding: 10px; }
+     .selection-panel { position: static; }
++    .history[open] { max-height: 48dvh; overflow-y: auto; }
+     .progress-list { margin: 10px 0; }
+     .progress-list > div { padding: 4px 0; }
+-    .home-actions { grid-template-columns: minmax(0, 1fr) auto; }
+-    .home-actions .offline-state { grid-column: 1 / -1; text-align: center; }
+-    .session-start .actions { justify-content: start; }
+-    .session-start p { text-align: start; }
+-}
+-@media (max-width: 410px) {
++    .home .offline-state { grid-area: 3 / 1 / 4 / -1; justify-self: center; }
++    .session-start { grid-area: 4 / 1; }
++    .session-start .button { min-width: 4rem; }
++    .home .source-links { grid-area: 4 / 2; font-size: .77rem; }
++    .feedback-switch { flex-wrap: wrap; font-size: .84rem; }
++    .feedback-switch .switch-track { flex-shrink: 0; }
++    .app-shell[data-practice] { padding: 10px 8px calc(var(--lights-height) + 12px); }
+     .exercise-bar .feedback-switch, .learning-progress { margin-inline-start: 0; }
+-    .session-start .button { min-width: 4.5rem; }
+-    #practice-heading, #practice-result, #write-rule { scroll-margin-top: 112px; }
++}
++@media (max-width: 480px) {
++    .rule-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; }
++    .rule-name { grid-column: 2; width: 100%; }
++    .row-actions { grid-column: 2; flex-direction: row; justify-content: start; gap: 8px; }
++    .status-light { grid-column: 3; grid-row: 1; }
++    .row-actions button { min-height: 36px; }
++    .disclosure { width: 26px; }
++    .home .source-links { max-width: 142px; text-align: end; }
++    .session-start .actions { gap: 4px; }
++    .session-start .button { padding: 7px; min-width: 0; }
++    .session-start p { max-width: 18ch; }
++}
++@media (min-width: 761px) and (max-height: 600px) {
++    .home { gap: 6px; padding-top: 6px; }
++    .winter-book img { width: 48px; }
++    .captain-greeting img { width: 36px; }
++}
++@media (prefers-reduced-motion: reduce) {
++    .celebration i { display: none; }
++    .winter-book img { transition: none; }
+ }
+diff --git a/source/wwwroot/training.js b/source/wwwroot/training.js
+index 651c6ab..c2104bd 100644
+--- a/source/wwwroot/training.js
++++ b/source/wwwroot/training.js
+@@ -165,24 +165,33 @@ document.addEventListener('scroll', event => {
+   }
+ }, true);
+ 
+-let audio;
+-
+-export async function playBlasts(lengths) {
+-  audio ??= new AudioContext();
+-  await audio.resume();
+-  let at = audio.currentTime + 0.03;
+-  for (const seconds of lengths) {
+-    const whistle = audio.createOscillator();
+-    const gain = audio.createGain();
+-    whistle.type = 'triangle';
+-    whistle.frequency.value = 240;
+-    whistle.connect(gain).connect(audio.destination);
+-    gain.gain.setValueAtTime(0, at);
+-    gain.gain.linearRampToValueAtTime(0.13, at + 0.025);
+-    gain.gain.setValueAtTime(0.13, at + seconds - 0.04);
+-    gain.gain.linearRampToValueAtTime(0, at + seconds);
+-    whistle.start(at);
+-    whistle.stop(at + seconds);
+-    at += seconds + (seconds >= 4 ? 2 : 0.35);
+-  }
++export const matchMediaReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
++
++export function observeScene() {
++  const background = document.querySelector('.winter-background');
++  const motion = matchMedia('(prefers-reduced-motion: reduce)');
++  document.addEventListener('scroll', event => {
++    if (!background || motion.matches) return;
++    const scroller = event.target === document ? document.scrollingElement : event.target;
++    const range = scroller.scrollHeight - scroller.clientHeight;
++    if (range > 0) background.style.transform = 'translateY(' + (-14 * scroller.scrollTop / range) + 'px)';
++  }, true);
++
++  const tip = document.createElement('div');
++  tip.className = 'wording-tip';
++  tip.hidden = true;
++  document.body.append(tip);
++  document.addEventListener('pointermove', event => {
++    const row = event.target.closest('[data-wording]');
++    const wording = row?.dataset.wording;
++    tip.hidden = !wording || event.pointerType === 'touch' || !!event.target.closest('.row-actions');
++    if (tip.hidden) return;
++    tip.textContent = wording;
++    tip.style.left = Math.max(6, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
++    tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight
++      ? Math.max(6, event.clientY - tip.offsetHeight - 12) : event.clientY + 18) + 'px';
++  });
++  document.addEventListener('pointerout', () => tip.hidden = true);
++  document.addEventListener('scroll', () => tip.hidden = true, true);
++  document.addEventListener('click', () => tip.hidden = true, true);
+ }
+diff --git a/source/Components/SpeechBubble.razor b/source/Components/SpeechBubble.razor
+new file mode 100644
+index 0000000..e5525fc
+--- /dev/null
++++ b/source/Components/SpeechBubble.razor
+@@ -0,0 +1,31 @@
++@implements IDisposable
++
++<p class="greeting" aria-label="@Line"><span aria-hidden="true">@Visible</span></p>
++
++@code {
++    [Parameter, EditorRequired] public IJSObjectReference Module { get; set; } = default!;
++    [Parameter, EditorRequired] public string Line { get; set; } = "";
++    private readonly CancellationTokenSource Lifetime = new();
++    private string Visible = "";
++
++    protected override async Task OnInitializedAsync()
++    {
++        if (await Module.InvokeAsync<bool>("matchMediaReduced"))
++        {
++            Visible = Line;
++            return;
++        }
++        try
++        {
++            foreach (var character in Line)
++            {
++                Visible += character;
++                StateHasChanged();
++                await Task.Delay(45, Lifetime.Token);
++            }
++        }
++        catch (OperationCanceledException) { }
++    }
++
++    public void Dispose() => Lifetime.Cancel();
++}
+\ No newline at end of file

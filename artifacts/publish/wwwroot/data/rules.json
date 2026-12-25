@@ -1,0 +1,1312 @@
+[
+  {
+    "id": "1",
+    "label": "Application",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "1(a)",
+        "label": "Seagoing waters",
+        "text": "These Rules shall apply to all vessels upon the high seas and in all waters connected therewith navigable by seagoing vessels.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "1(b)",
+        "label": "Local rules",
+        "text": "Nothing in these Rules shall interfere with the operation of special rules made by an appropriate authority for roadsteads, harbours, rivers, lakes or inland waterways connected with the high seas and navigable by seagoing vessels. Such special rules shall conform as closely as possible to these Rules.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "1(c)",
+        "label": "Special signals",
+        "text": "Nothing in these Rules shall interfere with the operation of any special rules made by the Government of any State with respect to additional station or signal lights, shapes or whistle signals for ships of war and vessels proceeding under convoy, or with respect to additional station or signal lights or shapes for fishing vessels engaged in fishing as a fleet. These additional station or signal lights, shapes or whistle signals shall, so far as possible, be such that they cannot be mistaken for any light, shape or signal authorised elsewhere under these Rules.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "1(d)",
+        "label": "Traffic schemes",
+        "text": "Traffic separation schemes may be adopted by the Organisation for the purpose of these Rules.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "1(e)",
+        "label": "Special construction",
+        "text": "Whenever the Government concerned shall have determined that a vessel of special construction or purpose cannot comply fully with the provisions of any of these Rules with respect to the number, position, range or arc of visibility of lights or shapes, as well as to the disposition and characteristics of sound-signalling appliances, such vessel shall comply with such other provisions in regard to the number, position, range or arc of visibility of lights or shapes, as well as to the disposition and characteristics of sound-signalling appliances, as her Government shall have determined to be the closest possible compliance with these Rules in respect of that vessel.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "General"
+  },
+  {
+    "id": "2",
+    "label": "Responsibility",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "2(a)",
+        "label": "Due precautions",
+        "text": "Nothing in these Rules shall exonorate any vessel, or the owner, master or crew thereof, from the consequences of any neglect to comply with these Rules or of the neglect of any precaution which may be required by the ordinary practice of seamen, or by the special circumstances of the case.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "2(b)",
+        "label": "Immediate danger",
+        "text": "In construing and complying with these Rules due regard shall be had to all dangers of navigation and collision and to any special circumstances, including the limitations of the vessels involved, which may make a departure from these Rules necessary to avoid immediate danger.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "General"
+  },
+  {
+    "id": "3",
+    "label": "General Definitions",
+    "text": "For the purpose of these Rules, except where the context otherwise requires:",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "3(a)",
+        "label": "Vessel",
+        "text": "The word \"vessel\" includes every description of water craft, including non-displacement craft, WIG craft and seaplanes, used or capable of being used as a means of transportation on water.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(b)",
+        "label": "Power-driven",
+        "text": "The term \"power-driven vessel\" means any vessel propelled by machinery.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(c)",
+        "label": "Sailing",
+        "text": "The term \"sailing vessel\" means any vessel under sail provided that propelling machinery, if fitted, is not being used.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(d)",
+        "label": "Fishing",
+        "text": "The term \"vessel engaged in fishing\" means any vessel fishing with nets, lines, trawls or other fishing apparatus which restrict manoeuvrability, but does not include a vessel fishing with trolling lines or other fishing apparatus which do not restrict manoeuvrability.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(e)",
+        "label": "Seaplane",
+        "text": "The word \"seaplane\" includes any aircraft designed to manoeuvre on the water.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(f)",
+        "label": "NUC",
+        "text": "The term \"vessel not under command\" means a vessel which through some exceptional circumstance is unable to manoeuvre as required by these Rules and is therefore unable to keep out of the way of another vessel.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(g)",
+        "label": "Restricted manoeuvrability",
+        "text": "The term \"vessel restricted in her ability to manoeuvre\" means a vessel which from the nature of her work is restricted in her ability to manoeuvre as required by these Rules and is therefore unable to keep out of the way of another vessel. The term \"vessels restricted in their ability to manoeuvre\" shall include but not be limited to:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "3(g)(i)",
+            "label": "Navigation marks",
+            "text": "a vessel engaged in laying, servicing or picking up a navigation mark, submarine cable or pipeline;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "3(g)(ii)",
+            "label": "Dredging",
+            "text": "a vessel engaged in dredging, surveying or underwater operations;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "3(g)(iii)",
+            "label": "Underway transfer",
+            "text": "a vessel engaged in replenishment or transferring persons, provisions or cargo while underway;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "3(g)(iv)",
+            "label": "Aircraft operations",
+            "text": "a vessel engaged in the launching or recovery of aircraft;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "3(g)(v)",
+            "label": "Mine clearance",
+            "text": "a vessel engaged in mine clearance operations;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "3(g)(vi)",
+            "label": "Restrictive tow",
+            "text": "a vessel engaged in a towing operation such as severely restricts the towing vessel and her tow in their ability to deviate from their course.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "3(h)",
+        "label": "Draught constraint",
+        "text": "The term \"vessel constrained by her draught\" means a power-driven vessel which, because of her draught in relation to the available depth and width of navigable water, is severely restricted in her ability to deviate from the course she is following.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(i)",
+        "label": "Underway",
+        "text": "The word \"underway\" means that a vessel is not at anchor, or made fast to the shore, or aground.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(j)",
+        "label": "Vessel dimensions",
+        "text": "The words \"length\" and \"breadth\" of a vessel mean her length overall and greatest breadth.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(k)",
+        "label": "Visual contact",
+        "text": "Vessels shall be deemed to be in sight of one another only when one can be observed visually from the other.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(l)",
+        "label": "Restricted visibility",
+        "text": "The term \"restricted visibility\" means any condition in which visibility is restricted by fog, mist, falling snow, heavy rainstorms, sandstorms, and any other similar causes.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "3(m)",
+        "label": "WIG craft",
+        "text": "The term \"Wing-in-Ground (WIG) craft\" means a multimodal craft which, in its main operational mode, flies in close proximity to the surface by utilising surface-effect action.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "General",
+    "openingLabel": "Opening"
+  },
+  {
+    "id": "4",
+    "label": "Application",
+    "text": "Rules in this Section apply in any condition of visibility.",
+    "testTogether": false,
+    "children": [],
+    "section": "Steering and sailing",
+    "openingLabel": "Any visibility"
+  },
+  {
+    "id": "5",
+    "label": "Look-out",
+    "text": "Every vessel shall at all times maintain a proper look-out by sight and hearing as well as by all available means appropriate in the prevailing circumstances and conditions so as to make a full appraisal of the situation and of the risk of collision.",
+    "testTogether": false,
+    "children": [],
+    "section": "Steering and sailing",
+    "openingLabel": "Proper look-out"
+  },
+  {
+    "id": "6",
+    "label": "Safe Speed",
+    "text": "Every vessel shall at all times proceed at a safe speed so that she can take proper and effective action to avoid collision and be stopped within a distance appropriate to the prevailing circumstances and conditions. In determining safe speed the following factors shall be among those taken into account:",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "6(a)",
+        "label": "All vessels",
+        "text": "By all vessels:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "6(a)(i)",
+            "label": "Visibility",
+            "text": "the state of visibility;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(a)(ii)",
+            "label": "Traffic density",
+            "text": "the traffic density including concentrations of fishing vessels or any other vessels;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(a)(iii)",
+            "label": "Manoeuvrability",
+            "text": "the manoeuvrability of the vessel with special reference to stopping distance and turning ability in the prevailing conditions;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(a)(iv)",
+            "label": "Background lighting",
+            "text": "at night the presence of background light such as from shore lights or from backscatter of her own lights;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(a)(v)",
+            "label": "Sea conditions",
+            "text": "the state of wind, sea and current, and the proximity of navigational hazards;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(a)(vi)",
+            "label": "Available depth",
+            "text": "the draught in relation to the available depth of water.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "6(b)",
+        "label": "Radar vessels",
+        "text": "Additionally, by vessels with operational radar:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "6(b)(i)",
+            "label": "Radar limitations",
+            "text": "the characteristics, efficiency and limitations of the radar equipment;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(b)(ii)",
+            "label": "Range scale",
+            "text": "any constraints imposed by the radar range scale in use;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(b)(iii)",
+            "label": "Interference",
+            "text": "the effect on radar detection of the sea state, weather and other sources of interference;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(b)(iv)",
+            "label": "Small targets",
+            "text": "the possibility that small vessels, ice and other floating objects may not be detected by radar at an adequate range;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(b)(v)",
+            "label": "Detected traffic",
+            "text": "the number, location and movement of vessels detected by radar;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "6(b)(vi)",
+            "label": "Radar assessment",
+            "text": "the more exact assessment of the visibility that may be possible when radar is used to determine the range of vessels or other objects in the vicinity.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      }
+    ],
+    "section": "Steering and sailing",
+    "openingLabel": "Safe speed"
+  },
+  {
+    "id": "7",
+    "label": "Risk of Collision",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "7(a)",
+        "label": "All means",
+        "text": "Every vessel shall use all available means appropriate to the prevailing circumstances and conditions to determine if risk of collision exists. If there is any doubt such risk shall be deemed to exist.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "7(b)",
+        "label": "Radar use",
+        "text": "Proper use shall be made of radar equipment if fitted and operational, including long-range scanning to obtain early warning of risk of collision and radar plotting or equivalent systematic observation of detected objects.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "7(c)",
+        "label": "Scanty information",
+        "text": "Assumptions shall not be made on the basis of scanty information, especially scanty radar information.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "7(d)",
+        "label": "Bearing assessment",
+        "text": "In determining if risk of collision exists the following considerations shall be among those taken into account:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "7(d)(i)",
+            "label": "Steady bearing",
+            "text": "such risk shall be deemed to exist if the compass bearing of an approaching vessel does not appreciably change;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "7(d)(ii)",
+            "label": "Changing bearing",
+            "text": "such risk may sometimes exist even when an appreciable bearing change is evident, particularly when approaching a very large vessel or a tow or when approaching a vessel at close range.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "8",
+    "label": "Action to Avoid Collision",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "8(a)",
+        "label": "Early action",
+        "text": "Any action to avoid collision shall be taken in accordance with the Rules of this Part and shall, if the circumstances of the case admit, be positive, made in ample time and with due regard to the observance of good seamanship.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "8(b)",
+        "label": "Clear alteration",
+        "text": "Any alteration of course and/or speed to avoid collision shall, if the circumstances of the case admit, be large enough to be readily apparent to another vessel observing visually or by radar; a succession of small alterations of course and/or speed should be avoided.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "8(c)",
+        "label": "Course alteration",
+        "text": "If there is sufficient sea-room, alteration of course alone may be the most effective action to avoid a close-quarters situation provided that it is made in good time, is substantial and does not result in another close-quarters situation.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "8(d)",
+        "label": "Safe passing",
+        "text": "Action taken to avoid collision with another vessel shall be such as to result in passing at a safe distance. The effectiveness of the action shall be carefully checked until the other vessel is finally past and clear.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "8(e)",
+        "label": "Reduce speed",
+        "text": "If necessary to avoid collision or allow more time to assess the situation, a vessel shall slacken her speed or take all way off by stopping or reversing her means of propulsion.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "8(f)",
+        "label": "Not impeding",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "8(f)(i)",
+            "label": "Allow sea-room",
+            "text": "A vessel which, by any of these Rules, is required not to impede the passage or safe passage of another vessel shall, when required by the circumstances of the case, take early action to allow sufficient sea-room for the safe passage of the other vessel.",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "8(f)(ii)",
+            "label": "Continuing obligation",
+            "text": "A vessel required not to impede the passage or safe passage of another vessel is not relieved of this obligation if approaching the other vessel so as to involve risk of collision and shall, when taking action, have full regard to the action which may be required by the Rules of this Part.",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "8(f)(iii)",
+            "label": "Both vessels",
+            "text": "A vessel the passage of which is not to be impeded remains fully obliged to comply with the Rules of this Part when the two vessels are approaching one another so as to involve risk of collision.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "9",
+    "label": "Narrow Channels",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "9(a)",
+        "label": "Starboard side",
+        "text": "A vessel proceeding along the course of a narrow channel or fairway shall keep as near to the outer limit of the channel or fairway which lies on her starboard side as is safe and practicable.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "9(b)",
+        "label": "Small vessels",
+        "text": "A vessel of less than 20 metres in length or a sailing vessel shall not impede the passage of a vessel which can safely navigate only within a narrow channel or fairway.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "9(c)",
+        "label": "Fishing vessels",
+        "text": "A vessel engaged in fishing shall not impede the passage of any other vessel navigating within a narrow channel or fairway.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "9(d)",
+        "label": "Crossing channel",
+        "text": "A vessel shall not cross a narrow channel or fairway if such crossing impedes the passage of a vessel which can safely navigate only within such channel or fairway. The latter vessel may use the sound signal prescribed in Rule 34(d) if in doubt as to the intention of the crossing vessel.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "9(e)",
+        "label": "Overtaking",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "9(e)(i)",
+            "label": "Overtaking signals",
+            "text": "In a narrow channel or fairway when overtaking can take place only if the vessel to be overtaken has to take action to permit safe passing, the vessel intending to overtake shall indicate her intention by sounding the appropriate signal prescribed in Rule 34(c)(i). The vessel to be overtaken shall, if in agreement, sound the appropriate signal prescribed in Rule 34(c)(ii) and take steps to permit safe passing. If in doubt she may sound the signals prescribed in Rule 34(d).",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "9(e)(ii)",
+            "label": "Overtaking duty",
+            "text": "This Rule does not relieve the overtaking vessel of her obligation under Rule 13.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "9(f)",
+        "label": "Blind bends",
+        "text": "A vessel nearing a bend or an area of a narrow channel or fairway where other vessels may be obscured by an intervening obstruction shall navigate with particular alertness and caution and shall sound the appropriate signal prescribed in Rule 34(e).",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "9(g)",
+        "label": "Avoid anchoring",
+        "text": "Any vessel shall, if the circumstances of the case admit, avoid anchoring in a narrow channel.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "10",
+    "label": "Traffic Separation Schemes",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "10(a)",
+        "label": "Scope",
+        "text": "This Rule applies to traffic separation schemes adopted by the Organisation and does not relieve any vessel of her obligation under any other Rule.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(b)",
+        "label": "Using schemes",
+        "text": "A vessel using a traffic separation scheme shall:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "10(b)(i)",
+            "label": "Traffic flow",
+            "text": "proceed in the appropriate traffic lane in the general direction of traffic flow for that lane;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "10(b)(ii)",
+            "label": "Separation zones",
+            "text": "so far as practicable keep clear of a traffic separation line or separation zone;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "10(b)(iii)",
+            "label": "Joining lanes",
+            "text": "normally join or leave a traffic lane at the termination of the lane, but when joining or leaving from either side shall do so at as small an angle to the general direction of traffic flow as practicable.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "10(c)",
+        "label": "Crossing lanes",
+        "text": "A vessel shall, so far as practicable, avoid crossing traffic lanes but if obliged to do so shall cross on a heading as nearly as practicable at right angles to the general direction of traffic flow.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(d)",
+        "label": "Inshore zone",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "10(d)(i)",
+            "label": "Inshore restrictions",
+            "text": "A vessel shall not use an inshore traffic zone when she can safely use the appropriate traffic lane within the adjacent traffic separation scheme. However, vessels of less than 20 metres in length, sailing vessels and vessels engaged in fishing may use the inshore traffic zone.",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "10(d)(ii)",
+            "label": "Inshore exceptions",
+            "text": "Notwithstanding subparagraph (d)(i), a vessel may use an inshore traffic zone when en route to or from a port, offshore installation or structure, pilot station or any other place situated within the inshore traffic zone, or to avoid immediate danger.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "10(e)",
+        "label": "Entering separation",
+        "text": "A vessel other than a crossing vessel or a vessel joining or leaving a lane shall not normally enter a separation zone or cross a separation line except:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "10(e)(i)",
+            "label": "Emergency",
+            "text": "in any cases of emergency to avoid immediate danger;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "10(e)(ii)",
+            "label": "Fishing exception",
+            "text": "to engage in fishing within a separation zone.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "10(f)",
+        "label": "Lane terminations",
+        "text": "A vessel navigating in areas near the terminations of traffic separation schemes shall do so with particular caution.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(g)",
+        "label": "Avoid anchoring",
+        "text": "A vessel shall so far as practicable avoid anchoring in a traffic separation scheme or in areas near its terminations.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(h)",
+        "label": "Keep clear",
+        "text": "A vessel not using a traffic separation scheme shall avoid it by as wide a margin as is practicable.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(i)",
+        "label": "Fishing duty",
+        "text": "A vessel engaged in fishing shall not impede the passage of any vessel following a traffic lane.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(j)",
+        "label": "Small vessels",
+        "text": "A vessel of less than 20 metres in length or a sailing vessel shall not impede the safe passage of a power-driven vessel following a traffic lane.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(k)",
+        "label": "Navigation maintenance",
+        "text": "A vessel restricted in her ability to manoeuvre when engaged in an operation for the maintenance of safety of navigation in a traffic separation scheme is exempted from complying with this Rule to the extent necessary to carry out the operation.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "10(l)",
+        "label": "Cable operations",
+        "text": "A vessel restricted in her ability to manoeuvre when engaged in an operation for the laying, servicing or picking up of a submarine cable, within a traffic separation scheme, is exempted from complying with this Rule to the extent necessary to carry out the operation.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "11",
+    "label": "Application",
+    "text": "Rules in this Section apply to vessels in sight of one another.",
+    "testTogether": false,
+    "children": [],
+    "section": "Steering and sailing",
+    "openingLabel": "Visual contact"
+  },
+  {
+    "id": "12",
+    "label": "Sailing Vessels",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "12(a)",
+        "label": "Sailing encounters",
+        "text": "When two sailing vessels are approaching one another, so as to involve risk of collision, one of them shall keep out of the way of the other as follows:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "12(a)(i)",
+            "label": "Opposite tacks",
+            "text": "when each has the wind on a different side, the vessel which has the wind on the port side shall keep out of the way of the other;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "12(a)(ii)",
+            "label": "Same tack",
+            "text": "when both have the wind on the same side, the vessel which is to windward shall keep out of the way of the vessel which is to leeward;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "12(a)(iii)",
+            "label": "Uncertain tack",
+            "text": "if a vessel with the wind on the port side sees a vessel to windward and cannot determine with certainty whether the other vessel has the wind on the port or starboard side, she shall keep out of the way of the other.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "12(b)",
+        "label": "Windward side",
+        "text": "For the purposes of this Rule the windward side shall be deemed to be the side opposite to that on which the mainsail is carried or, in the case of a square-rigged vessel, the side opposite to that on which the largest fore-and-aft sail is carried.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "13",
+    "label": "Overtaking",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "13(a)",
+        "label": "Overtaking duty",
+        "text": "Notwithstanding anything contained in the Rules of Part B, Sections I and II, any vessel overtaking any other shall keep out of the way of the vessel being overtaken.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "13(b)",
+        "label": "Stern sector",
+        "text": "A vessel shall be deemed to be overtaking when coming up with another vessel from a direction more than 22.5 degrees abaft her beam, that is, in such a position with reference to the vessel she is overtaking, that at night she would be able to see only the stern light of that vessel but neither of her sidelights.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "13(c)",
+        "label": "Doubt",
+        "text": "When a vessel is in any doubt as to whether she is overtaking another, she shall assume that this is the case and act accordingly.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "13(d)",
+        "label": "Continuing duty",
+        "text": "Any subsequent alteration of the bearing between the two vessels shall not make the overtaking vessel a crossing vessel within the meaning of these Rules or relieve her of the duty of keeping clear of the overtaken vessel until she is finally past and clear.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "14",
+    "label": "Head-on Situation",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "14(a)",
+        "label": "Starboard alteration",
+        "text": "When two power-driven vessels are meeting on reciprocal or nearly reciprocal courses so as to involve risk of collision each shall alter her course to starboard so that each shall pass on the port side of the other.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "14(b)",
+        "label": "Recognising head-on",
+        "text": "Such a situation shall be deemed to exist when a vessel sees the other ahead or nearly ahead and by night she could see the masthead lights of the other in a line or nearly in a line and/or both sidelights and by day she observes the corresponding aspect of the other vessel.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "14(c)",
+        "label": "Doubt",
+        "text": "When a vessel is in any doubt as to whether such a situation exists she shall assume that it does exist and act accordingly.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "15",
+    "label": "Crossing Situation",
+    "text": "When two power-driven vessels are crossing so as to involve risk of collision, the vessel which has the other on her own starboard side shall keep out of the way and shall, if the circumstances of the case admit, avoid crossing ahead of the other vessel.",
+    "testTogether": false,
+    "children": [],
+    "section": "Steering and sailing",
+    "openingLabel": "Crossing duty"
+  },
+  {
+    "id": "16",
+    "label": "Action by Give-way Vessel",
+    "text": "Every vessel which is directed to keep out of the way of another vessel shall, so far as possible, take early and substantial action to keep well clear.",
+    "testTogether": false,
+    "children": [],
+    "section": "Steering and sailing",
+    "openingLabel": "Early action"
+  },
+  {
+    "id": "17",
+    "label": "Action by Stand-on Vessel",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "17(a)",
+        "label": "Stand-on action",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "17(a)(i)",
+            "label": "Maintain course",
+            "text": "Where one of two vessels is to keep out of the way the other shall keep her course and speed.",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "17(a)(ii)",
+            "label": "Optional action",
+            "text": "The latter vessel may however take action to avoid collision by her manoeuvre alone, as soon as it becomes apparent to her that the vessel required to keep out of the way is not taking appropriate action in compliance with these Rules.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "17(b)",
+        "label": "Required action",
+        "text": "When, from any cause, the vessel required to keep her course and speed finds herself so close that collision cannot be avoided by the action of the give-way vessel alone, she shall take such action as will best aid to avoid collision.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "17(c)",
+        "label": "Port alteration",
+        "text": "A power-driven vessel which takes action in a crossing situation in accordance with subparagraph (a)(ii) of this Rule to avoid collision with another power-driven vessel shall, if the circumstances of the case admit, not alter course to port for a vessel on her own port side.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "17(d)",
+        "label": "Give-way duty",
+        "text": "This Rule does not relieve the give-way vessel of her obligation to keep out of the way.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "18",
+    "label": "Responsibilities Between Vessels",
+    "text": "Except where Rules 9, 10 and 13 otherwise require:",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "18(a)",
+        "label": "Power-driven",
+        "text": "A power-driven vessel underway shall keep out of the way of:",
+        "testTogether": true,
+        "children": [
+          {
+            "id": "18(a)(i)",
+            "label": "NUC",
+            "text": "a vessel not under command;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(a)(ii)",
+            "label": "Restricted manoeuvrability",
+            "text": "a vessel restricted in her ability to manoeuvre;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(a)(iii)",
+            "label": "Fishing",
+            "text": "a vessel engaged in fishing;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(a)(iv)",
+            "label": "Sailing",
+            "text": "a sailing vessel.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "18(b)",
+        "label": "Sailing",
+        "text": "A sailing vessel underway shall keep out of the way of:",
+        "testTogether": true,
+        "children": [
+          {
+            "id": "18(b)(i)",
+            "label": "NUC",
+            "text": "a vessel not under command;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(b)(ii)",
+            "label": "Restricted manoeuvrability",
+            "text": "a vessel restricted in her ability to manoeuvre;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(b)(iii)",
+            "label": "Fishing",
+            "text": "a vessel engaged in fishing.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "18(c)",
+        "label": "Fishing",
+        "text": "A vessel engaged in fishing when underway shall, so far as possible, keep out of the way of:",
+        "testTogether": true,
+        "children": [
+          {
+            "id": "18(c)(i)",
+            "label": "NUC",
+            "text": "a vessel not under command;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(c)(ii)",
+            "label": "Restricted manoeuvrability",
+            "text": "a vessel restricted in her ability to manoeuvre.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "18(d)",
+        "label": "Draught constraint",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "18(d)(i)",
+            "label": "Avoid impeding",
+            "text": "Any vessel other than a vessel not under command or a vessel restricted in her ability to manoeuvre shall, if the circumstances of the case admit, avoid impeding the safe passage of a vessel constrained by her draught, exhibiting the signals in Rule 28.",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(d)(ii)",
+            "label": "Particular caution",
+            "text": "A vessel constrained by her draught shall navigate with particular caution having full regard to her special condition.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "18(e)",
+        "label": "Seaplanes",
+        "text": "A seaplane on the water shall, in general, keep well clear of all vessels and avoid impeding their navigation. In circumstances, however, where risk of collision exists, she shall comply with the Rules of this Part.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "18(f)",
+        "label": "WIG craft",
+        "text": "",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "18(f)(i)",
+            "label": "WIG flight",
+            "text": "A WIG craft shall, when taking off, landing and in flight near the surface, keep well clear of all other vessels and avoid impeding their navigation;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "18(f)(ii)",
+            "label": "WIG afloat",
+            "text": "A WIG craft operating on the water surface shall comply with the Rules of this Part as a power-driven vessel.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      }
+    ],
+    "section": "Steering and sailing",
+    "openingLabel": "Exceptions"
+  },
+  {
+    "id": "19",
+    "label": "Conduct of Vessels in Restricted Visibility",
+    "text": "",
+    "testTogether": false,
+    "children": [
+      {
+        "id": "19(a)",
+        "label": "Scope",
+        "text": "This Rule applies to vessels not in sight of one another when navigating in or near an area of restricted visibility.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "19(b)",
+        "label": "Safe speed",
+        "text": "Every vessel shall proceed at a safe speed adapted to the prevailing circumstances and conditions of restricted visibility. A power-driven vessel shall have her engines ready for immediate manoeuvre.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "19(c)",
+        "label": "Visibility conditions",
+        "text": "Every vessel shall have due regard to the prevailing circumstances and conditions of restricted visibility when complying with the Rules of Section I of this Part.",
+        "testTogether": false,
+        "children": []
+      },
+      {
+        "id": "19(d)",
+        "label": "Radar detection",
+        "text": "A vessel which detects by radar alone the presence of another vessel shall determine if a close-quarters situation is developing and/or risk of collision exists. If so, she shall take avoiding action in ample time, provided that when such action consists of an alteration of course, so far as possible the following shall be avoided:",
+        "testTogether": false,
+        "children": [
+          {
+            "id": "19(d)(i)",
+            "label": "Forward beam",
+            "text": "an alteration of course to port for a vessel forward of the beam, other than for a vessel being overtaken;",
+            "testTogether": false,
+            "children": []
+          },
+          {
+            "id": "19(d)(ii)",
+            "label": "Abeam/abaft",
+            "text": "an alteration of course towards a vessel abeam or abaft the beam.",
+            "testTogether": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "19(e)",
+        "label": "Fog signal",
+        "text": "Except where it has been determined that a risk of collision does not exist, every vessel which hears apparently forward of her beam the fog signal of another vessel, or which cannot avoid a close-quarters situation with another vessel forward of her beam, shall reduce her speed to the minimum at which she can be kept on her course. She shall if necessary take all her way off and in any event navigate with extreme caution until danger of collision is over.",
+        "testTogether": false,
+        "children": []
+      }
+    ],
+    "section": "Steering and sailing"
+  },
+  {
+    "id": "20",
+    "label": "Application",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Light application"
+  },
+  {
+    "id": "21",
+    "label": "Definitions",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Light definitions"
+  },
+  {
+    "id": "22",
+    "label": "Visibility of Lights",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Light ranges"
+  },
+  {
+    "id": "23",
+    "label": "Power-driven Vessels Underway",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Power underway"
+  },
+  {
+    "id": "24",
+    "label": "Towing and Pushing",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Towing"
+  },
+  {
+    "id": "25",
+    "label": "Sailing Vessels and Vessels Under Oars",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Sail and oars"
+  },
+  {
+    "id": "26",
+    "label": "Fishing Vessels",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Fishing"
+  },
+  {
+    "id": "27",
+    "label": "Vessels Not Under Command or Restricted in Their Ability to Manoeuvre",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "NUC and RAM"
+  },
+  {
+    "id": "28",
+    "label": "Vessels Constrained by Their Draught",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Draught constraint"
+  },
+  {
+    "id": "29",
+    "label": "Pilot Vessels",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Pilotage"
+  },
+  {
+    "id": "30",
+    "label": "Anchored Vessels and Vessels Aground",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Anchor and aground"
+  },
+  {
+    "id": "31",
+    "label": "Seaplanes",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Lights and shapes",
+    "openingLabel": "Seaplanes"
+  },
+  {
+    "id": "32",
+    "label": "Definitions",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Sound definitions"
+  },
+  {
+    "id": "33",
+    "label": "Equipment for Sound Signals",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Sound equipment"
+  },
+  {
+    "id": "34",
+    "label": "Manoeuvring and Warning Signals",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Warning signals"
+  },
+  {
+    "id": "35",
+    "label": "Sound Signals in Restricted Visibility",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Fog signals"
+  },
+  {
+    "id": "36",
+    "label": "Signals to Attract Attention",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Attention signals"
+  },
+  {
+    "id": "37",
+    "label": "Distress Signals",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Sound and light signals",
+    "openingLabel": "Distress"
+  },
+  {
+    "id": "38",
+    "label": "Exemptions",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Exemptions and compliance",
+    "openingLabel": "Exemptions"
+  },
+  {
+    "id": "39",
+    "label": "Definitions",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Exemptions and compliance",
+    "openingLabel": "Audit definitions"
+  },
+  {
+    "id": "40",
+    "label": "Application",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Exemptions and compliance",
+    "openingLabel": "Code application"
+  },
+  {
+    "id": "41",
+    "label": "Verification of Compliance",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Exemptions and compliance",
+    "openingLabel": "Compliance audits"
+  },
+  {
+    "id": "Annex I",
+    "label": "Lights and shapes",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Annexes"
+  },
+  {
+    "id": "Annex II",
+    "label": "Fishing signals",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Annexes"
+  },
+  {
+    "id": "Annex III",
+    "label": "Sound equipment",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Annexes"
+  },
+  {
+    "id": "Annex IV",
+    "label": "Distress signals",
+    "text": "",
+    "testTogether": false,
+    "children": [],
+    "section": "Annexes"
+  }
+]

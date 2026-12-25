@@ -113,7 +113,14 @@ export function showSelection() {
 }
 
 export function focusControl(selector) {
-  document.querySelector(selector)?.focus();
+  const control = document.querySelector(selector);
+  const attempts = control?.closest('.recall-attempts');
+  if (attempts) attempts.scrollTop = attempts.scrollHeight;
+  control?.focus();
+}
+
+export function showSettings(dialog) {
+  dialog.showModal();
 }
 
 export function insertLineBreak() {
@@ -126,7 +133,7 @@ export function insertLineBreak() {
 
 document.addEventListener('keydown', event => {
   const practice = document.querySelector('[data-practice]');
-  if (!practice || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+  if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
 
   const target = event.target;
   if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
@@ -165,24 +172,33 @@ document.addEventListener('scroll', event => {
   }
 }, true);
 
-let audio;
+export const matchMediaReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export async function playBlasts(lengths) {
-  audio ??= new AudioContext();
-  await audio.resume();
-  let at = audio.currentTime + 0.03;
-  for (const seconds of lengths) {
-    const whistle = audio.createOscillator();
-    const gain = audio.createGain();
-    whistle.type = 'triangle';
-    whistle.frequency.value = 240;
-    whistle.connect(gain).connect(audio.destination);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.13, at + 0.025);
-    gain.gain.setValueAtTime(0.13, at + seconds - 0.04);
-    gain.gain.linearRampToValueAtTime(0, at + seconds);
-    whistle.start(at);
-    whistle.stop(at + seconds);
-    at += seconds + (seconds >= 4 ? 2 : 0.35);
-  }
+export function observeScene() {
+  const background = document.querySelector('.winter-background');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('scroll', event => {
+    if (!background || motion.matches) return;
+    const scroller = event.target === document ? document.scrollingElement : event.target;
+    const range = scroller.scrollHeight - scroller.clientHeight;
+    if (range > 0) background.style.transform = 'translateY(' + (-14 * scroller.scrollTop / range) + 'px)';
+  }, true);
+
+  const tip = document.createElement('div');
+  tip.className = 'wording-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+  document.addEventListener('pointermove', event => {
+    const row = event.target.closest('[data-wording]');
+    const wording = row?.dataset.wording;
+    tip.hidden = !wording || event.pointerType === 'touch' || !!event.target.closest('.row-actions');
+    if (tip.hidden) return;
+    tip.textContent = wording;
+    tip.style.left = Math.max(6, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight
+      ? Math.max(6, event.clientY - tip.offsetHeight - 12) : event.clientY + 18) + 'px';
+  });
+  document.addEventListener('pointerout', () => tip.hidden = true);
+  document.addEventListener('scroll', () => tip.hidden = true, true);
+  document.addEventListener('click', () => tip.hidden = true, true);
 }

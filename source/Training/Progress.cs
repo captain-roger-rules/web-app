@@ -2,32 +2,54 @@ namespace CaptainRoger.Training;
 
 public sealed record TrainingAttempt(
     string Id, string RuleId, string TargetId, DateTimeOffset Date,
-    string Mode, int Score, bool Assisted, string Text);
+    string Mode, int Score, bool Assisted, string Text, int Version = 1);
 
 public readonly record struct LearningProgress(int Streak, int Required, bool Learned)
 {
-    public int Remaining => Learned ? 0 : Required - Streak;
-
-    public static LearningProgress From(string ruleId, bool recall, IEnumerable<TrainingAttempt> attempts)
+    public LearningProgress Apply(TrainingAttempt attempt) => attempt.Mode switch
     {
-        var required = recall ? 5 : 1;
-        var streak = 0;
-        var learned = false;
-        foreach (var attempt in attempts.Where(attempt => attempt.RuleId == ruleId)
-                     .OrderBy(attempt => attempt.Date).ThenBy(attempt => attempt.Id, StringComparer.Ordinal))
+        "auto-learn" => new(0, Required, true),
+        "unlearned" => new(0, Required, false),
+        "learn" when !Learned && attempt.Score == 100 => new(Streak + 1, Required, Streak + 1 == Required),
+        "learn" when !Learned => new(0, Required, false),
+        _ => this
+    };
+}
+
+public static class LegacyHistory
+{
+    // Match old branch answers to the catalogue's numbered lines. A missing
+    // line provides no evidence about the child. Keep the original in storage.
+    public static IEnumerable<TrainingAttempt> Passages(Rule branch, TrainingAttempt attempt)
+    {
+        var lines = attempt.Text.ReplaceLineEndings("\n").Split('\n');
+        var reference = branch.FullText().Split('\n');
+        var items = branch.RecallUnits().ToArray();
+        if (reference.Length != items.Length) yield break;
+        var markers = items.Select((item, index) => reference[index][..^item.Text.Length]).ToArray();
+        var complete = lines.Length == items.Length && markers.Select((prefix, index) =>
+            lines[index].StartsWith(prefix, StringComparison.Ordinal)).All(matches => matches);
+
+        for (var i = 0; i < items.Length; i++)
         {
-            if (attempt.TargetId == ruleId && (attempt.Mode is "learned" or "unlearned"))
+            var item = items[i];
+            var marker = markers[i];
+            string answer;
+            if (complete || marker.Length == 0)
             {
-                learned = attempt.Mode == "learned";
-                streak = 0;
+                answer = lines[i][marker.Length..];
             }
-            else if (!learned && attempt.Mode == "learn" && (!recall || attempt.TargetId == ruleId))
+            else
             {
-                streak = attempt.Score == 100 ? streak + 1 : 0;
-                learned = streak == required;
+                if (markers.Count(prefix => prefix == marker) != 1) continue;
+                var matches = lines.Where(line => line.StartsWith(marker, StringComparison.Ordinal)).ToArray();
+                if (matches.Length != 1) continue;
+                answer = matches[0][marker.Length..];
             }
+            if (string.IsNullOrWhiteSpace(answer)) continue;
+            var score = RecallMarking.Check(answer, item.Text, false).Score;
+            yield return attempt with { TargetId = item.Id, Text = answer, Score = score };
         }
-        return new(streak, required, learned);
     }
 }
 

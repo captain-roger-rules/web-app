@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172a46" />
+    <meta name="description" content="Learn and test the International Rules of the Road, online or offline." />
+    <title>Captain Roger</title>
+    <base href="./" />
+    <link href="_framework/dotnet.ko8z5ls4ig.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-TJAGnPgcy2ixZLqBW2tQxca4iKXkEcIY4VS/0IS8Nnk=" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/app-180.png" />
+    <script type="importmap">{
+  "imports": {
+    "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.sqtsbfbg9z.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.ko8z5ls4ig.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.bbiwzaak48.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/blazor.webassembly.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
+    "./_framework/blazor.webassembly.sqtsbfbg9z.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
+    "./_framework/dotnet.js": "sha256-TJAGnPgcy2ixZLqBW2tQxca4iKXkEcIY4VS/0IS8Nnk=",
+    "./_framework/dotnet.ko8z5ls4ig.js": "sha256-TJAGnPgcy2ixZLqBW2tQxca4iKXkEcIY4VS/0IS8Nnk=",
+    "./_framework/dotnet.native.bbiwzaak48.js": "sha256-SdDlvEu8c0iHGxmLq87F729/b/ZV4MXsRiYPEBeHugI=",
+    "./_framework/dotnet.native.js": "sha256-SdDlvEu8c0iHGxmLq87F729/b/ZV4MXsRiYPEBeHugI=",
+    "./_framework/dotnet.runtime.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
+    "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE="
+  }
+}</script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="boot" role="status">Opening Captain Roger…</div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Captain Roger could not load.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+    <script src="_framework/blazor.webassembly.sqtsbfbg9z.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+                .catch(error => console.warn('Offline setup failed', error));
+        }
+    </script>
+</body>
+
+</html>

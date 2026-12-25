@@ -7,11 +7,14 @@ namespace CaptainRoger.Pages;
 
 public partial class Home
 {
+    private static readonly string[] CelebrationLines = ["Nice one, shag!", "Nice one, mush!", "Nice one, hen!"];
     private static readonly string[] Palette = ["White", "Red", "Green", "Yellow", "Eraser"];
     private readonly List<TrainingAttempt> Attempts = [];
     private readonly List<TrainingAttempt> PastAttempts = [];
+    private readonly Dictionary<string, List<TrainingAttempt>> History = [];
     private readonly Dictionary<string, TrainingAttempt> LatestTests = [];
-    private readonly Dictionary<string, LearningProgress> LearningByRule = [];
+    private readonly Dictionary<string, LearningProgress> LearningByItem = [];
+    private readonly Dictionary<string, Rule> Nodes = [];
     private readonly Dictionary<string, Rule> RootsByNode = [];
     private readonly Dictionary<string, TestPrompt[]> PromptsByRule = [];
     private readonly Dictionary<string, string> Choices = [];
@@ -25,7 +28,11 @@ public partial class Home
     private Rule? TestFocus;
     private TestPrompt? Current;
     private IJSObjectReference? Training;
-    private ElementReference RuleBookHeading;
+    private readonly MarkingSettings Settings = new();
+    private string? Celebration;
+    private ElementReference SettingsDialog;
+    private bool BookLeft;
+    private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
     private string? FocusTarget;
     private string? Error;
     private string? Greeting;
@@ -34,17 +41,19 @@ public partial class Home
     private string Colour = Palette[0];
     private int? Result;
     private int ExerciseId;
+    private TrainingAttempt? LastRecall;
     private bool ShowReference;
     private bool ShowAttempts;
     private bool ShowSolution;
     private bool LiveChecking;
     private bool Assisted;
     private bool Saving;
+    private bool HistoryStarted;
     private bool ProgressReady;
     private bool OfflineReady;
 
     private bool Learning => Mode == "learn";
-    private string ExpectedText => Learning ? Target?.FullText() ?? "" : Current?.Expected ?? "";
+    private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
     private bool CanSubmit => Result is null && (Current?.Question is { } question
         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
         : !string.IsNullOrWhiteSpace(Written));
@@ -58,6 +67,7 @@ public partial class Home
             {
                 foreach (var node in root.DescendantsAndSelf())
                 {
+                    Nodes.Add(node.Id, node);
                     RootsByNode.Add(node.Id, root);
                 }
 
@@ -76,18 +86,21 @@ public partial class Home
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        // The first render can precede the HTTP response. Replay needs the item index.
+        if (Rules.Length > 0 && !HistoryStarted)
         {
+            HistoryStarted = true;
             try
             {
                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
                 Greeting = await Training.InvokeAsync<string>("openGreeting");
-                Attempts.AddRange(await Training.InvokeAsync<TrainingAttempt[]>("readAttempts"));
-                LearningByRule.Clear();
-                foreach (var attempt in Attempts.Where(attempt => attempt.Mode == "test").OrderBy(attempt => attempt.Date))
+                var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
+                Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
+                foreach (var attempt in Attempts)
                 {
-                    LatestTests[attempt.TargetId] = attempt;
+                    ApplyAttempt(attempt);
                 }
+                await Training.InvokeVoidAsync("observeScene");
                 _ = CheckOfflineAsync(Training);
             }
             catch (JSException)
@@ -96,7 +109,7 @@ public partial class Home
             }
             finally
             {
-                ProgressReady = true;
+                ProgressReady = Training is not null && Error is null;
                 StateHasChanged();
             }
         }
@@ -141,20 +154,81 @@ public partial class Home
         }
     }
 
-    private async Task JumpToRules() => await RuleBookHeading.FocusAsync();
-
     private TestPrompt[] PromptsFor(Rule selected)
     {
         var root = FindRoot(selected);
         var all = PromptsByRule[root.Id];
-        if (selected == root || !IsRecall(root))
+        if (selected == root || !IsRecall(root)) return all;
+        var ids = selected.DescendantsAndSelf().Select(node => node.Id).ToHashSet();
+        return all.Where(prompt => ids.Contains(prompt.Id)).ToArray();
+    }
+
+    private IEnumerable<Rule> ItemsFor(Rule? branch)
+    {
+        if (branch is null) return Rules.SelectMany(ItemsFor);
+        return IsRecall(FindRoot(branch)) ? branch.RecallUnits() : [FindRoot(branch)];
+    }
+
+    private void ApplyAttempt(TrainingAttempt attempt)
+    {
+        if (attempt.Mode == "test")
         {
-            return all;
+            LatestTests[attempt.TargetId] = attempt;
+            return;
         }
-        var descendants = selected.DescendantsAndSelf().ToHashSet();
-        return all.Where(prompt => prompt.Paragraph is { } paragraph &&
-            (descendants.Contains(paragraph) ||
-             paragraph.TestTogether && paragraph.DescendantsAndSelf().Contains(selected))).ToArray();
+
+        // Old manual awards recorded only the root, even for child selections.
+        if (attempt.Mode == "learned") return;
+        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
+        if (attempt.Mode == "learn")
+        {
+            if (!RootsByNode.TryGetValue(attempt.RuleId, out var root)) return;
+            if (!IsRecall(root))
+            {
+                RecordLearn(root, attempt);
+                return;
+            }
+            if (branch is null || FindRoot(branch) != root) return;
+
+            if (attempt.Version < 2 && branch.Children.Length > 0)
+            {
+                foreach (var passage in LegacyHistory.Passages(branch, attempt))
+                {
+                    RecordLearn(Nodes[passage.TargetId], passage);
+                }
+            }
+            else if (branch.Text.Length > 0 && !string.IsNullOrWhiteSpace(attempt.Text))
+            {
+                RecordLearn(branch, attempt);
+            }
+            return;
+        }
+
+        // "*" is reserved for confirmed catalogue-wide actions.
+        if (branch is null && (attempt.TargetId != "*" || attempt.Version < 2)) return;
+        if (attempt.Mode == "reset-mastery")
+        {
+            var prompts = branch is null ? PromptsByRule.Values.SelectMany(group => group) : PromptsFor(branch);
+            foreach (var prompt in prompts) LatestTests.Remove(prompt.Id);
+        }
+        else if (attempt.Mode is "auto-learn" or "unlearned")
+        {
+            foreach (var item in ItemsFor(branch))
+            {
+                LearningByItem[item.Id] = LearningFor(item).Apply(attempt);
+            }
+        }
+    }
+
+    private void RecordLearn(Rule item, TrainingAttempt attempt)
+    {
+        if (!History.TryGetValue(item.Id, out var history))
+        {
+            history = [];
+            History.Add(item.Id, history);
+        }
+        history.Add(attempt);
+        LearningByItem[item.Id] = LearningFor(item).Apply(attempt);
     }
 
     private RuleStatus GetStatus(Rule node)
@@ -168,7 +242,7 @@ public partial class Home
             mastery = new("yellow", "Partly tested");
         }
         return new(mastery, tested.Length, prompts.Length, tested.MaxBy(attempt => attempt.Date)?.Date,
-            LearningFor(FindRoot(node)).Learned);
+            ItemsFor(node).Any() && ItemsFor(node).All(item => LearningFor(item).Learned));
     }
 
     private static int GradeOrder(Mastery mastery) => mastery.Colour switch
@@ -196,50 +270,53 @@ public partial class Home
         };
     }
 
-    private LearningProgress LearningFor(Rule root)
+    private LearningProgress LearningFor(Rule item) =>
+        LearningByItem.GetValueOrDefault(item.Id, new(0, IsRecall(FindRoot(item)) ? 5 : 1, false));
+
+    private int? ProficiencyFor(Rule item)
     {
-        if (!LearningByRule.TryGetValue(root.Id, out var progress))
+        var tests = IsRecall(FindRoot(item))
+            ? LatestTests.GetValueOrDefault(item.Id)?.Score
+            : PromptsFor(item).Select(prompt => LatestTests.GetValueOrDefault(prompt.Id)?.Score).Min();
+        return tests ?? History.GetValueOrDefault(item.Id)?.LastOrDefault()?.Score;
+    }
+
+    private string ProgressLabel(Rule item)
+    {
+        var progress = LearningFor(item);
+        return progress.Learned ? "Learned" : $"{progress.Streak}/{progress.Required} correct answers until learned";
+    }
+
+    private Task<TrainingAttempt?> ApplyAction(Rule? branch, string action) =>
+        SaveAsync(branch is null ? "*" : FindRoot(branch).Id, branch?.Id ?? "*", action, 0, false, "");
+
+    private async Task ResetAll(bool mastery)
+    {
+        var message = mastery
+            ? "Reset all Test ratings? Learned badges, streaks and saved attempts will be kept."
+            : "Unlearn all rules and clear every Learn streak? Test ratings and saved attempts will be kept.";
+        if (await JS.InvokeAsync<bool>("confirm", message))
+            await ApplyAction(null, mastery ? "reset-mastery" : "unlearned");
+    }
+
+    private async Task UnlearnCurrent()
+    {
+        if (Target is { } item && await ApplyAction(item, "unlearned") is not null)
         {
-            progress = LearningProgress.From(root.Id, IsRecall(root), Attempts);
-            LearningByRule[root.Id] = progress;
+            TestQueue.Clear();
+            NextTest();
         }
-        return progress;
     }
 
-    private int? ProficiencyFor(Rule root)
-    {
-        var weakestTest = PromptsByRule[root.Id]
-            .Select(prompt => LatestTests.GetValueOrDefault(prompt.Id)?.Score)
-            .Min();
-        return weakestTest ?? Attempts.Where(attempt => attempt.RuleId == root.Id && attempt.Mode == "learn" &&
-            (!IsRecall(root) || attempt.TargetId == root.Id)).MaxBy(attempt => attempt.Date)?.Score;
-    }
-
-    private string RepetitionsToBadge(Rule root, Rule target)
-    {
-        var remaining = LearningFor(root).Remaining;
-        if (!IsRecall(root))
-        {
-            return "1 correct answer to Learned";
-        }
-        var repetitions = remaining == 1 ? "repetition" : "repetitions";
-        var scope = root == target ? "" : $" of the full {root.DisplayId}";
-        return $"{remaining} correct {repetitions}{scope} to Learned";
-    }
-
-    private Task ToggleLearnedAsync(Rule root) =>
-        SaveAsync(root.Id, root.Id, LearningFor(root).Learned ? "unlearned" : "learned", 0, false, "");
+    private Rule? Weakest(Rule? branch) => ItemsFor(branch)
+        .Where(item => PromptsByRule[FindRoot(item).Id].Length > 0)
+        .OrderBy(item => ProficiencyFor(item) ?? 0)
+        .ThenBy(item => LearningFor(item).Learned)
+        .FirstOrDefault();
 
     private void StartNextLearn()
     {
-        var candidate = Rules.Where(rule => PromptsByRule[rule.Id].Length > 0)
-            .OrderBy(rule => ProficiencyFor(rule) ?? 0)
-            .ThenBy(rule => LearningFor(rule).Learned)
-            .FirstOrDefault();
-        if (candidate is not null)
-        {
-            StartLearn(candidate);
-        }
+        if (Weakest(null) is { } item) StartLearn(item);
     }
 
     private void StartLearn(Rule selected)
@@ -249,7 +326,8 @@ public partial class Home
             return;
         }
         var root = FindRoot(selected);
-        if (PromptsByRule[root.Id].Length == 0)
+        var target = IsRecall(root) && selected.Text.Length == 0 ? Weakest(selected) : selected;
+        if (target is null || PromptsByRule[root.Id].Length == 0)
         {
             return;
         }
@@ -259,12 +337,13 @@ public partial class Home
         ShowReference = true;
         ShowAttempts = true;
         PastAttempts.Clear();
+        LastRecall = null;
+        SubmittedMarks.Clear();
         if (IsRecall(root))
         {
-            Target = selected;
+            Target = target;
             Current = null;
-            PastAttempts.AddRange(Attempts.Where(attempt => attempt.Mode == "learn" && attempt.TargetId == selected.Id)
-                .OrderBy(attempt => attempt.Date).ThenBy(attempt => attempt.Id, StringComparer.Ordinal));
+            PastAttempts.AddRange(History.GetValueOrDefault(Target.Id) ?? []);
             ResetAnswer();
         }
         else
@@ -273,11 +352,13 @@ public partial class Home
         }
     }
 
-    private bool IsTestable(Rule root) => LearningFor(root).Learned && PromptsByRule[root.Id].Length > 0;
+    private IEnumerable<TestPrompt> Eligible(Rule? branch)
+    {
+        var prompts = branch is null ? PromptsByRule.Values.SelectMany(group => group) : PromptsFor(branch);
+        return prompts.Where(prompt => LearningFor(prompt.Paragraph ?? prompt.Rule).Learned);
+    }
 
-    private bool CanTest(Rule? selected = null) => ProgressReady && (selected is { } target
-        ? IsTestable(FindRoot(target)) && PromptsFor(target).Length > 0
-        : Rules.Any(IsTestable));
+    private bool CanTest(Rule? selected = null) => ProgressReady && Eligible(selected).Any();
 
     private void StartTest(Rule? selected = null)
     {
@@ -295,9 +376,7 @@ public partial class Home
     {
         if (TestQueue.Count == 0)
         {
-            var prompts = TestFocus is { } focus
-                ? PromptsFor(focus)
-                : Rules.Where(IsTestable).Select(rule => RandomPrompt(PromptsByRule[rule.Id])).ToArray();
+            var prompts = Eligible(TestFocus).ToArray();
             Random.Shared.Shuffle(prompts);
             foreach (var item in prompts)
             {
@@ -365,7 +444,7 @@ public partial class Home
         Result = null;
         Marked = [];
         ShowSolution = false;
-        Assisted = Mode == "test" && LiveChecking;
+        Assisted = Mode == "test" && Current?.Paragraph is not null && LiveChecking;
         Choices.Clear();
         Placed.Clear();
         Colour = Palette[0];
@@ -379,22 +458,33 @@ public partial class Home
         {
             return;
         }
+        Celebration = null;
         Mode = "home";
         Current = null;
-        FocusTarget = "#home-title";
+        FocusTarget = "#rule-list";
     }
+
+    private async Task OpenSettings()
+    {
+        if (Training is not null)
+        {
+            await Training.InvokeVoidAsync("showSettings", SettingsDialog);
+        }
+    }
+
+    private void RefreshMarks() => UpdateText(Written);
 
     private void ChangeLive(ChangeEventArgs change)
     {
-        LiveChecking = change.Value is true;
-        Assisted |= LiveChecking;
+        LiveChecking = change.Value is not true;
+        Assisted |= Mode == "test" && LiveChecking;
         UpdateText(Written);
     }
 
     private void UpdateText(string text)
     {
         Written = text;
-        Marked = Learning || LiveChecking ? RecallMarking.Check(Written, ExpectedText, live: true).Parts : [new(Written)];
+        Marked = LiveChecking ? RecallMarking.Check(Written, ExpectedText, live: true, Settings).Parts : [new(Written)];
     }
 
     private void PlaceLamp((int Row, int Column) position)
@@ -414,11 +504,15 @@ public partial class Home
         }
     }
 
-    private async Task PlaySignalAsync(int[] lengths)
+    private async Task CelebrateAsync()
     {
-        if (Training is not null)
+        var line = Celebration = CelebrationLines[Random.Shared.Next(CelebrationLines.Length)];
+        StateHasChanged();
+        await Task.Delay(3200);
+        if (Celebration == line)
         {
-            await Training.InvokeVoidAsync("playBlasts", lengths);
+            Celebration = null;
+            StateHasChanged();
         }
     }
 
@@ -430,8 +524,9 @@ public partial class Home
         }
 
         var question = Current?.Question;
-        var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false) : null;
+        var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false, Settings) : null;
         var score = marking?.Score ?? question!.Score(Choices, Placed);
+        var alreadyLearned = LearningFor(target).Learned;
         var attempt = await SaveAsync(root.Id, question?.Id ?? target.Id, Mode, score, Assisted, Written);
         if (attempt is null)
         {
@@ -441,6 +536,9 @@ public partial class Home
         if (Learning && question is null)
         {
             PastAttempts.Add(attempt);
+            SubmittedMarks[attempt.Id] = marking!.Parts;
+            LastRecall = alreadyLearned ? null : attempt;
+            if (!alreadyLearned && LearningFor(target).Learned) _ = CelebrateAsync();
             ResetAnswer();
         }
         else
@@ -456,23 +554,19 @@ public partial class Home
 
     private async Task<TrainingAttempt?> SaveAsync(string ruleId, string targetId, string mode, int score, bool assisted, string text)
     {
-        if (Saving || Training is null)
+        if (Saving || Training is null || !ProgressReady)
         {
             return null;
         }
         Saving = true;
         Error = null;
         var attempt = new TrainingAttempt(Guid.NewGuid().ToString("N"), ruleId, targetId,
-            DateTimeOffset.UtcNow, mode, score, assisted, text);
+            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 2);
         try
         {
             await Training.InvokeVoidAsync("saveAttempt", attempt);
             Attempts.Add(attempt);
-            LearningByRule.Remove(ruleId);
-            if (mode == "test")
-            {
-                LatestTests[targetId] = attempt;
-            }
+            ApplyAttempt(attempt);
             return attempt;
         }
         catch (JSException)

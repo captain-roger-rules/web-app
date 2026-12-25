@@ -1,0 +1,201 @@
+let database;
+
+const visitCookie = 'captain-roger-last-visit';
+const visitMaxAge = 400 * 24 * 60 * 60;
+const threeDays = 3 * 24 * 60 * 60 * 1000;
+const greetingKey = 'captain-roger-greeting';
+const nicknames = ['mush', 'shag', 'hen'];
+let greeting;
+
+function pick(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function chooseGreeting(now, lastVisit) {
+  const hour = now.getHours();
+  const timeGreeting = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+  const away = lastVisit > 0 && now.getTime() - lastVisit >= threeDays;
+  const [words, punctuation] = away
+    ? ['Where the fuck have you been', '?']
+    : pick([["Y'right", '?'], [timeGreeting, '.'], ['How are ya', '?']]);
+  return `${words}, ${pick(nicknames)}${punctuation}`;
+}
+
+function readLastVisit() {
+  try {
+    const prefix = `${visitCookie}=`;
+    const cookie = document.cookie.split(/;\s*/).find(entry => entry.startsWith(prefix));
+    return Number(cookie?.slice(prefix.length)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function recordVisit() {
+  try {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${visitCookie}=${Date.now()}; Path=/; Max-Age=${visitMaxAge}; SameSite=Lax${secure}`;
+  } catch {
+    // Browsers that block cookies can still choose a normal greeting.
+  }
+}
+
+function recordVisibleVisit() {
+  if (document.visibilityState === 'visible') recordVisit();
+}
+
+export function openGreeting() {
+  if (greeting) return greeting;
+
+  const entry = performance.getEntriesByType('navigation')[0];
+  try {
+    if (entry?.type === 'reload' || entry?.type === 'back_forward') {
+      greeting = sessionStorage.getItem(greetingKey);
+    }
+    greeting ||= chooseGreeting(new Date(), readLastVisit());
+    sessionStorage.setItem(greetingKey, greeting);
+  } catch {
+    greeting ||= chooseGreeting(new Date(), readLastVisit());
+  }
+
+  recordVisit();
+  document.addEventListener('visibilitychange', recordVisit);
+  window.addEventListener('pagehide', recordVisibleVisit);
+  window.setInterval(recordVisibleVisit, 60_000);
+  return greeting;
+}
+
+function getDatabase() {
+  database ??= new Promise((resolve, reject) => {
+    const open = indexedDB.open('captain-roger', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('attempts', { keyPath: 'id' });
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => reject(open.error);
+  }).catch(error => {
+    database = undefined;
+    throw error;
+  });
+  return database;
+}
+
+export async function readAttempts() {
+  const db = await getDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('attempts').objectStore('attempts').getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function saveAttempt(attempt) {
+  const db = await getDatabase();
+  await new Promise((resolve, reject) => {
+    const transaction = db.transaction('attempts', 'readwrite');
+    transaction.objectStore('attempts').put(attempt);
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+export async function offlineReady() {
+  if (!('serviceWorker' in navigator)) return false;
+  await navigator.serviceWorker.ready;
+  if (navigator.serviceWorker.controller) return true;
+  await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  return true;
+}
+
+export function showSelection() {
+  if (matchMedia('(max-width: 760px)').matches) {
+    document.querySelector('#selected-rule')?.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+export function focusControl(selector) {
+  document.querySelector(selector)?.focus();
+}
+
+export function showSettings(dialog) {
+  dialog.showModal();
+}
+
+export function insertLineBreak() {
+  const editor = document.querySelector('.recall-editor textarea:not([readonly])');
+  if (!editor) return;
+  editor.focus();
+  editor.setRangeText('\n', editor.selectionStart, editor.selectionEnd, 'end');
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+document.addEventListener('keydown', event => {
+  const practice = document.querySelector('[data-practice]');
+  if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+
+  const target = event.target;
+  if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
+    if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
+      event.preventDefault();
+      if (!event.repeat) target.form?.querySelector('[data-shortcut="Enter"]')?.click();
+    }
+    return;
+  }
+
+  if (event.key === 'Enter' && target instanceof Element && target.closest('button, a, summary')) {
+    // Enter keeps its native behaviour when an interactive control has focus.
+    return;
+  }
+
+  let key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  if (event.altKey && /^(Key[A-Z]|Digit[0-9])$/.test(event.code)) {
+    key = event.code.slice(-1);
+  }
+  if (event.shiftKey) key = 'Shift+' + key;
+  if (event.altKey) key = 'Alt+' + key;
+
+  const control = Array.from(practice.querySelectorAll('[data-shortcut]')).find(candidate =>
+    candidate.dataset.shortcut === key && !candidate.matches(':disabled') && candidate.getClientRects().length);
+  if (control) {
+    event.preventDefault();
+    if (!event.repeat) control.click();
+  }
+});
+
+document.addEventListener('scroll', event => {
+  const editor = event.target;
+  if (editor instanceof HTMLTextAreaElement && editor.parentElement?.classList.contains('recall-editor')) {
+    editor.previousElementSibling.scrollTop = editor.scrollTop;
+    editor.previousElementSibling.scrollLeft = editor.scrollLeft;
+  }
+}, true);
+
+export const matchMediaReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function observeScene() {
+  const background = document.querySelector('.winter-background');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('scroll', event => {
+    if (!background || motion.matches) return;
+    const scroller = event.target === document ? document.scrollingElement : event.target;
+    const range = scroller.scrollHeight - scroller.clientHeight;
+    if (range > 0) background.style.transform = 'translateY(' + (-14 * scroller.scrollTop / range) + 'px)';
+  }, true);
+
+  const tip = document.createElement('div');
+  tip.className = 'wording-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+  document.addEventListener('pointermove', event => {
+    const row = event.target.closest('[data-wording]');
+    const wording = row?.dataset.wording;
+    tip.hidden = !wording || event.pointerType === 'touch' || !!event.target.closest('.row-actions');
+    if (tip.hidden) return;
+    tip.textContent = wording;
+    tip.style.left = Math.max(6, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight
+      ? Math.max(6, event.clientY - tip.offsetHeight - 12) : event.clientY + 18) + 'px';
+  });
+  document.addEventListener('pointerout', () => tip.hidden = true);
+  document.addEventListener('scroll', () => tip.hidden = true, true);
+  document.addEventListener('click', () => tip.hidden = true, true);
+}

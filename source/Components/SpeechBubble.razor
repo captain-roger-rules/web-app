@@ -1,0 +1,31 @@
+@implements IDisposable
+
+<p class="greeting" aria-label="@Line"><span aria-hidden="true">@Visible</span></p>
+
+@code {
+    [Parameter, EditorRequired] public IJSObjectReference Module { get; set; } = default!;
+    [Parameter, EditorRequired] public string Line { get; set; } = "";
+    private readonly CancellationTokenSource Lifetime = new();
+    private string Visible = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Module.InvokeAsync<bool>("matchMediaReduced"))
+        {
+            Visible = Line;
+            return;
+        }
+        try
+        {
+            foreach (var character in Line)
+            {
+                Visible += character;
+                StateHasChanged();
+                await Task.Delay(45, Lifetime.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    public void Dispose() => Lifetime.Cancel();
+}
