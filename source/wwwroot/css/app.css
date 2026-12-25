@@ -71,7 +71,15 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
 .winter-menu, .menu-grid { grid-column: 1 / -1; }
 .winter-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .global-actions { justify-content: end; }
-.global-actions .button.danger { background: #882639; border-color: #ff9a97; color: white; }
+.global-actions .button.danger {
+    min-height: 30px;
+    padding: 4px 7px;
+    font-size: .75rem;
+    border-radius: 6px;
+    background: #882639;
+    border-color: #ff9a97;
+    color: white;
+}
 .global-actions .button.danger:hover:enabled { background: #ad3442; }
 .captain-greeting {
     display: flex;
@@ -465,6 +473,7 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     to { transform: translateY(220px) rotate(360deg); opacity: 0; }
 }
 @media (hover: none), (any-pointer: coarse), (max-width: 760px) {
+    .global-actions .button.danger { min-height: 36px; }
     .row-actions { visibility: visible; }
 }
 @media (max-width: 900px) {
@@ -476,7 +485,6 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
     .home { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; }
     .winter-menu { flex-wrap: wrap; }
     .global-actions { justify-content: start; gap: 6px; }
-    .global-actions .button { font-size: .8rem; padding: 6px; }
     .menu-grid { grid-template-columns: minmax(0, 1fr); }
     .rules-panel { height: max(265px, 44dvh); padding: 10px; }
     .selection-panel { position: static; }
