@@ -648,6 +648,6 @@ C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-ap
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\obj\CaptainRoger\release\refint\CaptainRoger.dll
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\obj\CaptainRoger\release\CaptainRoger.pdb
 C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\obj\CaptainRoger\release\ref\CaptainRoger.dll
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.fo91t844cm.wasm
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.hfq6zzuzy9.pdb
-C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.tyweibt71t.js
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.5v0jvej6ua.wasm
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\CaptainRoger.1alkne0dxs.pdb
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\bin\CaptainRoger\release\wwwroot\_framework\dotnet.rgbk32cres.js

@@ -281,7 +281,7 @@
                                             {
                                                 @foreach (var part in parts)
                                                 {
-                                                    <span class="@(part.Wrong ? "wrong" : null)">@part.Text</span>
+                                                    <span class="@part.CssClass">@part.Text</span>
                                                 }
                                             }
                                             else
@@ -315,6 +315,12 @@
                             <TrainingButton Shortcut="Shift+Enter" Disabled="@Saving" Click="InsertLineBreakAsync">
                                 New line
                             </TrainingButton>
+                            @if (Learning)
+                            {
+                                <TrainingButton Shortcut="Alt+N" Disabled="@(Saving || NextLearnItem is null)" Click="LearnNextRule">
+                                    Learn Next Rule
+                                </TrainingButton>
+                            }
                         </div>
                     }
                 </form>
@@ -362,14 +368,18 @@
 
     @if (Celebration is { } message)
     {
-        <div class="celebration panel" role="status" @key="message">
-            <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="64" height="64" />
-            <div><h2>Learned!</h2><SpeechBubble Module="Training!" Line="@message" /></div>
-            <button aria-label="Dismiss" @onclick="() => Celebration = null">×</button>
-            @for (var i = 0; i < 24; i++)
-            {
-                <i style="left:@(i * 4)%; animation-delay:@(i * 23)ms" aria-hidden="true"></i>
-            }
+        <div class="celebration" role="status" @key="message">
+            <div class="confetti" aria-hidden="true">
+                @foreach (var flight in ConfettiFlights)
+                {
+                    <i style="@flight"></i>
+                }
+            </div>
+            <div class="panel">
+                <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="64" height="64" />
+                <div><h2>Learned!</h2><SpeechBubble Module="Training!" Line="@message" /></div>
+                <button aria-label="Dismiss" @onclick="() => Celebration = null">×</button>
+            </div>
         </div>
     }
     <footer class="source-links">

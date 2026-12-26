@@ -7,6 +7,10 @@ namespace CaptainRoger.Pages;
 
 public partial class Home
 {
+    // Keep each piece on the same trajectory while the speech bubble renders.
+    private static readonly string[] ConfettiFlights = Enumerable.Range(0, 48)
+        .Select(_ => $"--dx:{Random.Shared.Next(-120, 121)}vmin; --dy:{Random.Shared.Next(-170, 35)}vh; --spin:{Random.Shared.Next(-900, 901)}deg")
+        .ToArray();
     private static readonly string[] CelebrationLines = ["Nice one, shag!", "Nice one, mush!", "Nice one, hen!"];
     private static readonly string[] Palette = ["White", "Red", "Green", "Yellow", "Eraser"];
     private readonly List<TrainingAttempt> Attempts = [];
@@ -25,6 +29,7 @@ public partial class Home
     private Rule? Selection;
     private Rule? ActiveRule;
     private Rule? Target;
+    private Rule? NextLearnItem;
     private Rule? TestFocus;
     private TestPrompt? Current;
     private IJSObjectReference? Training;
@@ -308,8 +313,10 @@ public partial class Home
         }
     }
 
-    private Rule? Weakest(Rule? branch) => ItemsFor(branch)
-        .Where(item => PromptsByRule[FindRoot(item).Id].Length > 0)
+    private IEnumerable<Rule> LearnableItems(Rule? branch) => ItemsFor(branch)
+        .Where(item => PromptsByRule[FindRoot(item).Id].Length > 0);
+
+    private Rule? Weakest(Rule? branch) => LearnableItems(branch)
         .OrderBy(item => ProficiencyFor(item) ?? 0)
         .ThenBy(item => LearningFor(item).Learned)
         .FirstOrDefault();
@@ -317,6 +324,38 @@ public partial class Home
     private void StartNextLearn()
     {
         if (Weakest(null) is { } item) StartLearn(item);
+    }
+
+    private Rule? NextUnlearned(Rule current)
+    {
+        Rule? first = null;
+        var afterCurrent = false;
+        foreach (var item in LearnableItems(null))
+        {
+            if (item.Id == current.Id)
+            {
+                afterCurrent = true;
+                continue;
+            }
+            if (LearningFor(item).Learned) continue;
+            if (afterCurrent) return item;
+            first ??= item;
+        }
+        return first;
+    }
+
+    private async Task LearnNextRule()
+    {
+        if (Saving || NextLearnItem is not { } next) return;
+        if (!string.IsNullOrWhiteSpace(Written) &&
+            !await JS.InvokeAsync<bool>("confirm", $"Discard this unsaved answer and learn {next.DisplayId}?"))
+        {
+            FocusTarget = "#write-rule";
+            return;
+        }
+
+        Celebration = null;
+        StartLearn(next);
     }
 
     private void StartLearn(Rule selected)
@@ -342,8 +381,16 @@ public partial class Home
         if (IsRecall(root))
         {
             Target = target;
+            NextLearnItem = NextUnlearned(target);
             Current = null;
             PastAttempts.AddRange(History.GetValueOrDefault(Target.Id) ?? []);
+            // Older saves have no marking settings. Only show feedback that
+            // reproduces the saved score, without rewriting the attempt.
+            foreach (var attempt in PastAttempts.Where(a => a.Score < 100))
+            {
+                var marking = RecallMarking.Check(attempt.Text, Target.Text, live: false, Settings);
+                if (marking.Score == attempt.Score) SubmittedMarks[attempt.Id] = marking.Parts;
+            }
             ResetAnswer();
         }
         else

@@ -366,6 +366,18 @@ form > .recall-editor { flex: 1 0 clamp(200px, 36vh, 340px); }
 .recall-editor textarea::selection { background: #8db5a759; color: transparent; }
 .recall-highlight { position: absolute; inset: 0; pointer-events: none; scrollbar-color: transparent transparent; }
 .wrong { color: var(--rose); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.missing-word { position: relative; }
+.missing-word::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: -3px;
+    width: 100%;
+    min-width: 1ch;
+    border-bottom: 2px solid var(--rose);
+}
+/* Keep the underline in the margin when the first word was skipped. */
+.missing-word:first-child::before { inset-inline-start: -1ch; }
 .exercise-controls { margin-top: 12px; }
 .result h2, .result p, .result .rule-text { margin-bottom: 12px; }
 .result .actions { margin-bottom: 8px; }
@@ -449,15 +461,18 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
 .signal { font: bold 2.4rem monospace; color: var(--gold); }
 .celebration {
     pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 14px;
     position: fixed;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
     width: max-content;
     max-width: 95vw;
     z-index: 8;
+}
+.celebration .panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
     backdrop-filter: blur(14px);
 }
 .celebration img { image-rendering: pixelated; }
@@ -465,12 +480,25 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
 .celebration button { pointer-events: auto; }
 .settings input:focus-visible { outline: 2px solid var(--gold); }
 .celebration button { align-self: start; background: transparent; border: 0; font-size: 1.5rem; }
-.celebration i { position: absolute; top: 0; width: 6px; height: 10px; background: var(--gold); pointer-events: none; animation: scatter 1.6s both; }
-.celebration i:nth-child(even) { background: #89efbb; }
-.celebration i:nth-child(3n) { background: var(--rose); }
-@keyframes scatter {
-    from { transform: translateY(-80px) rotate(0); }
-    to { transform: translateY(220px) rotate(360deg); opacity: 0; }
+.confetti { position: absolute; left: 50%; top: 36%; }
+.confetti i {
+    position: absolute;
+    width: 6px;
+    height: 10px;
+    background: var(--gold);
+    /* Linear launch plus downward displacement proportional to time squared. */
+    animation: launch 1.9s linear both, gravity 1.9s cubic-bezier(.33333, 0, .66667, .33333) both;
+}
+.confetti i:nth-child(even) { background: #89efbb; }
+.confetti i:nth-child(3n) { background: var(--rose); }
+@keyframes launch {
+    from { translate: 0 0; }
+    80% { opacity: 1; }
+    to { translate: var(--dx) var(--dy); opacity: 0; }
+}
+@keyframes gravity {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(230vh) rotate(var(--spin)); }
 }
 @media (hover: none), (any-pointer: coarse), (max-width: 760px) {
     .global-actions .button.danger { min-height: 36px; }
@@ -525,6 +553,6 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .streak-reset { animation: flash-red 125ms 2; }
-    .celebration i { display: none; }
+    .confetti { display: none; }
     .winter-book img { transition: none; }
 }

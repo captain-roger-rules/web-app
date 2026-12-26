@@ -1,6 +1,6 @@
 <div class="recall-editor">
     <pre class="recall-highlight" aria-hidden="true">@foreach (var part in Parts)
-        {<span class="@(part.Wrong ? "wrong" : null)">@part.Text</span>}<span>&#8203;</span></pre>
+        {<span class="@part.CssClass">@part.Text</span>}<span>&#8203;</span></pre>
     <textarea id="write-rule" aria-label="Write the rule" value="@Value" @oninput="OnInput" readonly="@ReadOnly"
               data-submit-on-enter="@(SubmitOnEnter ? "true" : "false")"
               spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
