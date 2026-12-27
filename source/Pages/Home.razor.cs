@@ -51,6 +51,7 @@ public partial class Home
     private bool ShowAttempts;
     private bool ShowSolution;
     private bool LiveChecking;
+    private bool StartingLetters;
     private bool Assisted;
     private bool Saving;
     private bool HistoryStarted;
@@ -59,6 +60,7 @@ public partial class Home
 
     private bool Learning => Mode == "learn";
     private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
+    private string? CompletionText => StartingLetters ? ExpectedText : null;
     private bool CanSubmit => Result is null && (Current?.Question is { } question
         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
         : !string.IsNullOrWhiteSpace(Written));
@@ -530,6 +532,7 @@ public partial class Home
 
     private void UpdateText(string text)
     {
+        Assisted |= Mode == "test" && StartingLetters && text != Written;
         Written = text;
         Marked = LiveChecking ? RecallMarking.Check(Written, ExpectedText, live: true, Settings).Parts : [new(Written)];
     }

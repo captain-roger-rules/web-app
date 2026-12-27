@@ -3,12 +3,14 @@
         {<span class="@part.CssClass">@part.Text</span>}<span>&#8203;</span></pre>
     <textarea id="write-rule" aria-label="Write the rule" value="@Value" @oninput="OnInput" readonly="@ReadOnly"
               data-submit-on-enter="@(SubmitOnEnter ? "true" : "false")"
+              data-completion-text="@CompletionText"
               spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
               maxlength="16000"></textarea>
 </div>
 
 @code {
     [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string? CompletionText { get; set; }
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
     [Parameter] public IReadOnlyList<MarkedText> Parts { get; set; } = [];
     [Parameter] public bool ReadOnly { get; set; }
