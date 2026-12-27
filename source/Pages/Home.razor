@@ -342,7 +342,7 @@
                                     Click="() => ShowSolution = !ShowSolution">
                         @(ShowSolution ? "Hide answer" : "Show answer")
                     </TrainingButton>
-                    <TrainingButton CssClass="button primary" Shortcut="Alt+N" Click="NextQuestion">Next question</TrainingButton>
+                    <TrainingButton CssClass="button primary" Shortcut="@(Learning ? "Alt+N" : "Enter Alt+N")" Click="NextQuestion">Next question</TrainingButton>
                 </div>
                 @if (ShowSolution)
                 {

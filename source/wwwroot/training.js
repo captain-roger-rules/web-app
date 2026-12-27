@@ -171,7 +171,7 @@ document.addEventListener('keydown', event => {
   if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
 
   const target = event.target;
-  if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
+  if (target instanceof HTMLTextAreaElement && !target.readOnly && !event.altKey && event.key !== 'Escape') {
     if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
       event.preventDefault();
       if (!event.repeat) target.form?.querySelector('[data-shortcut="Enter"]')?.click();
@@ -193,7 +193,7 @@ document.addEventListener('keydown', event => {
 
   // The marking switch keeps its shortcut while the settings dialog is closed.
   const control = Array.from(practice.querySelectorAll('[data-shortcut]')).find(candidate =>
-    candidate.dataset.shortcut === key && !candidate.matches(':disabled') &&
+    candidate.dataset.shortcut.split(' ').includes(key) && !candidate.matches(':disabled') &&
     (candidate.getClientRects().length || candidate.closest('.settings-dialog')));
   if (control) {
     event.preventDefault();
