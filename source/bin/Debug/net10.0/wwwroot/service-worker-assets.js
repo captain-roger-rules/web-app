@@ -1,13 +1,13 @@
 self.assetsManifest = {
-  "version": "FX5f7dba",
+  "version": "Vj6T1uJG",
   "assets": [
     {
-      "hash": "sha256-HUuKmZxjVAgBf2sGnGviHYkRpJwM/671uou0KxXGFuc=",
-      "url": "_framework/CaptainRoger.hf3f0f37zj.pdb"
+      "hash": "sha256-teas3FmAmn+4cOI42+fXbi23WFa9WQQcb7W9c2x7DtM=",
+      "url": "_framework/CaptainRoger.7ps8ui3lc6.wasm"
     },
     {
-      "hash": "sha256-HVQN4ogwtBRoK+t5FAfojRqdteHqVuWv5SmvYSspx3w=",
-      "url": "_framework/CaptainRoger.lu918pq3jk.wasm"
+      "hash": "sha256-n1qPCq/pjnE35w/Sh63gyGuR3ttaGvKR9/91aeSbr20=",
+      "url": "_framework/CaptainRoger.7uuens2x1i.pdb"
     },
     {
       "hash": "sha256-Ox5SEg0pbNCN9zhYmUR0Ah39fX2dtPuFgbnvt8+WwYg=",
@@ -806,10 +806,6 @@ self.assetsManifest = {
       "url": "_framework/blazor.webassembly.sqtsbfbg9z.js"
     },
     {
-      "hash": "sha256-BLsB1Ga0T8t/dJTQXaecfO8hZCA9SPvXYOf1HruNYHg=",
-      "url": "_framework/dotnet.0x6k79f5ng.js"
-    },
-    {
       "hash": "sha256-DSsS53pNE/RQ3rBCwlzHd3nO9xKUeKFCkKUfgR//6Es=",
       "url": "_framework/dotnet.js.map"
     },
@@ -828,6 +824,10 @@ self.assetsManifest = {
     {
       "hash": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
       "url": "_framework/dotnet.runtime.l54crp4aof.js"
+    },
+    {
+      "hash": "sha256-SwMwv6JrsGV5w8NURMk+WGX1f3BL+XFoFfDumiT5eXM=",
+      "url": "_framework/dotnet.rwzyhebnpa.js"
     },
     {
       "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -850,11 +850,11 @@ self.assetsManifest = {
       "url": "_framework/netstandard.1j8cebucov.wasm"
     },
     {
-      "hash": "sha256-oaip6qD3u6rVw/m2KanVHUUpWlgOIXPRirghtCfkdts=",
+      "hash": "sha256-WQZWHR8d6+Dk1Dw/BhxHC2LywpuMvUXgyqzUiodsME8=",
       "url": "css/app.css"
     },
     {
-      "hash": "sha256-dOtBqIl6tBryYI0kgMLHn+OTLskkQ+i1p2tzyqFsHy4=",
+      "hash": "sha256-TihXU9Vtd4TL+YzMqNNS+NADJX2ByMxLpwiHUdmN2Kk=",
       "url": "data/rules.json"
     },
     {
@@ -878,7 +878,7 @@ self.assetsManifest = {
       "url": "icons/favicon-32.png"
     },
     {
-      "hash": "sha256-WbDltWX1aM3GaOyXUvLMulb3irNQ389S6LXlotEivDQ=",
+      "hash": "sha256-UNu5JPwuLapdDbCm/CAAGj9lAWUUwj8yXTDlqhGbxdY=",
       "url": "index.html"
     },
     {
@@ -902,7 +902,7 @@ self.assetsManifest = {
       "url": "menu/winter-bg.webp"
     },
     {
-      "hash": "sha256-hz3GcwYcWKczzMe4SEKAGhvAaWD+qPA4fkMP07kSmXc=",
+      "hash": "sha256-bgYGup8yNJdhRcPdEhRtcgc1QDVgU+d3IL5Vqs4NGkQ=",
       "url": "training.js"
     }
   ]

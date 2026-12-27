@@ -128,24 +128,30 @@
             }
             @if (Current?.Question is null)
             {
-                <div class="marking-controls">
-                    <label class="feedback-switch">
-                        <span>Mark in Real Time</span>
-                        <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)" disabled="@(Result is not null || Saving)"
-                               aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
-                        <span class="switch-track" aria-hidden="true"></span>
-                        <span>Mark when Submitted</span>
-                        <kbd>Alt+L</kbd>
-                    </label>
-                    <button class="button settings-button" aria-haspopup="dialog" aria-label="Marking Settings"
-                            title="Marking Settings" @onclick="OpenSettings">
-                        <span aria-hidden="true">⚙</span><span>Marking Settings</span>
-                    </button>
-                </div>
+                <button class="button settings-button" aria-haspopup="dialog" @onclick="OpenSettings">
+                    <span aria-hidden="true">⚙</span> Settings
+                </button>
                 <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
                     <form method="dialog">
-                        <h2 id="settings-title">Marking Settings</h2>
+                        <h2 id="settings-title">Settings</h2>
+                        <fieldset aria-label="Practice" disabled="@(Saving || Result is not null)">
+                            <label class="feedback-switch initial-switch">
+                                <span>Starting Letter Mode</span>
+                                <input type="checkbox" role="switch" @bind="StartingLetters" aria-describedby="initials-help" />
+                                <span class="switch-track" aria-hidden="true"></span>
+                            </label>
+                            <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
+                            <label class="feedback-switch marking-time">
+                                <span>Mark in Real Time</span>
+                                <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)"
+                                       aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
+                                <span class="switch-track" aria-hidden="true"></span>
+                                <span>Mark when Submitted</span>
+                                <kbd>Alt+L</kbd>
+                            </label>
+                        </fieldset>
                         <fieldset class="settings" disabled="@(Saving || Result is not null)">
+                            <legend>Marking Settings</legend>
                             <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
                             <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
                             <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
@@ -281,7 +287,7 @@
                                             {
                                                 @foreach (var part in parts)
                                                 {
-                                                    <span class="@(part.Wrong ? "wrong" : null)">@part.Text</span>
+                                                    <span class="@part.CssClass">@part.Text</span>
                                                 }
                                             }
                                             else
@@ -294,14 +300,14 @@
                             }
                             <div class="learn-attempt">
                                 <div class="attempt-bar"><span>Attempt @(attemptNumber + 1)</span></div>
-                                <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText"
+                                <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText" CompletionText="@CompletionText"
                                               Parts="Marked" ReadOnly="@Saving" SubmitOnEnter="@(!Saving)" />
                             </div>
                         </div>
                     }
                     else
                     {
-                        <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText"
+                        <RecallEditor @key="ExerciseId" Value="@Written" ValueChanged="UpdateText" CompletionText="@CompletionText"
                                       Parts="Marked" ReadOnly="@(Saving || Result is not null)"
                                       SubmitOnEnter="@(Result is null && !Saving)" />
                     }
@@ -315,6 +321,12 @@
                             <TrainingButton Shortcut="Shift+Enter" Disabled="@Saving" Click="InsertLineBreakAsync">
                                 New line
                             </TrainingButton>
+                            @if (Learning)
+                            {
+                                <TrainingButton Shortcut="Alt+N" Disabled="@(Saving || NextLearnItem is null)" Click="LearnNextRule">
+                                    Learn Next Rule
+                                </TrainingButton>
+                            }
                         </div>
                     }
                 </form>
@@ -330,7 +342,7 @@
                                     Click="() => ShowSolution = !ShowSolution">
                         @(ShowSolution ? "Hide answer" : "Show answer")
                     </TrainingButton>
-                    <TrainingButton CssClass="button primary" Shortcut="Alt+N" Click="NextQuestion">Next question</TrainingButton>
+                    <TrainingButton CssClass="button primary" Shortcut="@(Learning ? "Alt+N" : "Enter Alt+N")" Click="NextQuestion">Next question</TrainingButton>
                 </div>
                 @if (ShowSolution)
                 {
@@ -362,14 +374,18 @@
 
     @if (Celebration is { } message)
     {
-        <div class="celebration panel" role="status" @key="message">
-            <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="64" height="64" />
-            <div><h2>Learned!</h2><SpeechBubble Module="Training!" Line="@message" /></div>
-            <button aria-label="Dismiss" @onclick="() => Celebration = null">×</button>
-            @for (var i = 0; i < 24; i++)
-            {
-                <i style="left:@(i * 4)%; animation-delay:@(i * 23)ms" aria-hidden="true"></i>
-            }
+        <div class="celebration" role="status" @key="message">
+            <div class="confetti" aria-hidden="true">
+                @foreach (var flight in ConfettiFlights)
+                {
+                    <i style="@flight"></i>
+                }
+            </div>
+            <div class="panel">
+                <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="64" height="64" />
+                <div><h2>Learned!</h2><SpeechBubble Module="Training!" Line="@message" /></div>
+                <button aria-label="Dismiss" @onclick="() => Celebration = null">×</button>
+            </div>
         </div>
     }
     <footer class="source-links">

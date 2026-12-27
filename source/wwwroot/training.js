@@ -131,12 +131,47 @@ export function insertLineBreak() {
   editor.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+// Complete before Blazor reads the input so live marking and submission see
+// the same text and the caret stays immediately after the completed word.
+function completeInitial(editor, letter) {
+  if (!(editor instanceof HTMLTextAreaElement) || editor.readOnly || !editor.dataset.completionText) return false;
+  if (!letter || !/^\p{L}$/u.test(letter)) return false;
+
+  const end = editor.selectionStart;
+  const start = end - letter.length;
+  const before = editor.value.slice(0, start);
+  if (editor.value.slice(start, end) !== letter || /\p{L}$/u.test(before) ||
+      /^\p{L}/u.test(editor.value.slice(end))) return false;
+
+  // Count words before the caret, so deleting and editing earlier words work.
+  const index = before.match(/\p{L}+/gu)?.length ?? 0;
+  const word = editor.dataset.completionText.match(/\p{L}+/gu)?.[index];
+  if (!word || word[0].toLowerCase() !== letter.toLowerCase() ||
+      editor.value.length - letter.length + word.length > editor.maxLength) return false;
+
+  editor.setRangeText(word, start, end, 'end');
+  return true;
+}
+
+document.addEventListener('input', event => {
+  if (!event.isComposing && event.inputType === 'insertText') {
+    completeInitial(event.target, event.data);
+  }
+}, true);
+
+// Some phone keyboards commit a letter through composition instead of insertText.
+document.addEventListener('compositionend', event => {
+  if (completeInitial(event.target, event.data)) {
+    event.target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+
 document.addEventListener('keydown', event => {
   const practice = document.querySelector('[data-practice]');
   if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
 
   const target = event.target;
-  if (target instanceof HTMLTextAreaElement && !event.altKey && event.key !== 'Escape') {
+  if (target instanceof HTMLTextAreaElement && !target.readOnly && !event.altKey && event.key !== 'Escape') {
     if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
       event.preventDefault();
       if (!event.repeat) target.form?.querySelector('[data-shortcut="Enter"]')?.click();
@@ -156,8 +191,10 @@ document.addEventListener('keydown', event => {
   if (event.shiftKey) key = 'Shift+' + key;
   if (event.altKey) key = 'Alt+' + key;
 
+  // The marking switch keeps its shortcut while the settings dialog is closed.
   const control = Array.from(practice.querySelectorAll('[data-shortcut]')).find(candidate =>
-    candidate.dataset.shortcut === key && !candidate.matches(':disabled') && candidate.getClientRects().length);
+    candidate.dataset.shortcut.split(' ').includes(key) && !candidate.matches(':disabled') &&
+    (candidate.getClientRects().length || candidate.closest('.settings-dialog')));
   if (control) {
     event.preventDefault();
     if (!event.repeat) control.click();

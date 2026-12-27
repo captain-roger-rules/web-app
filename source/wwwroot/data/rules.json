@@ -28,7 +28,7 @@
       },
       {
         "id": "1(d)",
-        "label": "Traffic schemes",
+        "label": "TSSs",
         "text": "Traffic separation schemes may be adopted by the Organisation for the purpose of these Rules.",
         "testTogether": false,
         "children": []
@@ -538,7 +538,7 @@
   },
   {
     "id": "10",
-    "label": "Traffic Separation Schemes",
+    "label": "TSSs",
     "text": "",
     "testTogether": false,
     "children": [

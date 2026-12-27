@@ -1,7 +1,10 @@
 <button @attributes="Attributes" type="@Type" class="@CssClass" disabled="@Disabled"
         aria-keyshortcuts="@Shortcut" data-shortcut="@Shortcut" @onclick="Click">
     @ChildContent
-    <kbd aria-hidden="true">@Shortcut</kbd>
+    @foreach (var key in Shortcut.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    {
+        <kbd aria-hidden="true">@key</kbd>
+    }
 </button>
 
 @code {

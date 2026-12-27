@@ -2,7 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace CaptainRoger.Training;
 
-public sealed record MarkedText(string Text, bool Wrong = false);
+public sealed record MarkedText(string Text, bool Wrong = false, bool Missing = false)
+{
+    public string? CssClass => Missing ? "missing-word" : Wrong ? "wrong" : null;
+}
 public sealed record RecallResult(IReadOnlyList<MarkedText> Parts, int Score);
 
 public sealed class MarkingSettings
@@ -122,17 +125,21 @@ public static partial class RecallMarking
         }
 
         var wrong = new bool[answer.Count];
+        // Each gap can represent one or more skipped words, including either end.
+        var missing = new bool[answer.Count + 1];
         var row = answer.Count;
         var column = end;
         while (row > 0)
         {
-            if (column > 0 && Matches(row, column) && costs[row, column] == costs[row - 1, column - 1])
+            // On a tie keep the earlier match, e.g. "of these" for "of any of these".
+            if (column > 0 && costs[row, column] == costs[row, column - 1] + 1)
             {
-                row--;
+                missing[row] = true;
                 column--;
             }
-            else if (column > 0 && costs[row, column] == costs[row, column - 1] + 1)
+            else if (column > 0 && Matches(row, column) && costs[row, column] == costs[row - 1, column - 1])
             {
+                row--;
                 column--;
             }
             else if (costs[row, column] == costs[row - 1, column] + 1)
@@ -146,21 +153,22 @@ public static partial class RecallMarking
             }
         }
 
+        missing[0] = column > 0;
         var parts = new List<MarkedText>();
         var index = 0;
         for (var i = 0; i < answer.Count; i++)
         {
             var token = answer[i];
-            if (token.Index > index)
+            if (token.Index > index || missing[i])
             {
-                parts.Add(new(written[index..token.Index]));
+                parts.Add(new(written[index..token.Index], Missing: missing[i]));
             }
             parts.Add(new(token.Value, wrong[i]));
             index = token.Index + token.Length;
         }
-        if (index < written.Length)
+        if (index < written.Length || missing[answer.Count])
         {
-            parts.Add(new(written[index..]));
+            parts.Add(new(written[index..], Missing: missing[answer.Count]));
         }
 
         var total = Math.Max(1, Math.Max(answer.Count, target.Count));
