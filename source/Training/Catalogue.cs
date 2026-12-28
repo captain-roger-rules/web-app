@@ -10,6 +10,13 @@ public sealed record Rule(
 
     public string ParagraphLabel => Id.StartsWith("Annex ", StringComparison.Ordinal) ? Id : $"{Id} ({Label})";
 
+    public bool HasSeparateChildren => !TestTogether && Children.Length > 0;
+
+    // For Rule 18(a)–(c), the opening is the cue and the numbered list is the answer.
+    public string RecallText => TestTogether
+        ? string.Join('\n', Children.Select(child => $"{child.Id[(Id.Length + 1)..^1]}. {child.Text}")).TrimEnd('.')
+        : Text;
+
     public IEnumerable<Rule> DescendantsAndSelf()
     {
         yield return this;
@@ -28,6 +35,8 @@ public sealed record Rule(
         {
             yield return this;
         }
+
+        if (TestTogether) yield break;
 
         foreach (var child in Children)
         {
@@ -95,8 +104,8 @@ public sealed record PracticalQuestion(
 public sealed record TestPrompt(Rule Rule, Rule? Paragraph, PracticalQuestion? Question)
 {
     public string Id => Paragraph?.Id ?? Question!.Id;
-    public string Expected => Paragraph?.Text ?? "";
-    public string PromptLabel => Paragraph is { Children.Length: > 0 }
+    public string Expected => Paragraph?.RecallText ?? "";
+    public string PromptLabel => Paragraph is { HasSeparateChildren: true }
         ? $"{Paragraph.DisplayId} (opening)"
         : Paragraph?.Id ?? Rule.DisplayId;
 }

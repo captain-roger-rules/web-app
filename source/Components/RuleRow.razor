@@ -2,8 +2,8 @@
     var status = GetStatus(Rule);
 }
 
-<div class="rule-row @(IsSelected ? "selected" : "")" data-id="@Rule.Id" data-wording="@Rule.Text">
-    @if (Rule.Children.Length > 0)
+<div class="rule-row @(IsSelected ? "selected" : "")" data-id="@Rule.Id" data-wording="@(Rule.TestTogether ? Rule.FullText() : Rule.Text)">
+    @if (Rule.HasSeparateChildren)
     {
         <button class="disclosure" aria-expanded="@(Open ? "true" : "false")" aria-label="Toggle @Rule.DisplayId"
                 @onclick="() => Open = !Open"><span class="chevron"></span></button>
@@ -27,7 +27,7 @@
     </div>
     <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label"></span>
 </div>
-@if (Open && Rule.Children.Length > 0)
+@if (Open && Rule.HasSeparateChildren)
 {
     <div class="rule-children">
         @foreach (var child in Rule.Children)

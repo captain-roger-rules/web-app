@@ -1,0 +1,777 @@
+diff --git a/source/Pages/Home.razor b/source/Pages/Home.razor
+index 9f60a6a..2ad377a 100644
+--- a/source/Pages/Home.razor
++++ b/source/Pages/Home.razor
+@@ -17,6 +17,10 @@
+     }
+     else if (Mode == "home")
+     {
++        RenderFragment resetActions = @<div class="actions global-actions">
++            <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(false)">⚠ Unlearn All Rules</button>
++            <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(true)">⚠ Reset All Mastery</button>
++        </div>;
+         <header class="winter-menu">
+             <div class="captain-greeting">
+                 <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="32" height="32" />
+@@ -25,10 +29,14 @@
+                     <SpeechBubble Module="Training!" Line="@greeting" />
+                 }
+             </div>
+-            <div class="actions global-actions">
+-                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(false)">⚠ Unlearn All Rules</button>
+-                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(true)">⚠ Reset All Mastery</button>
+-            </div>
++            @resetActions
++            <button type="button" class="button reset-toggle" aria-label="Rule and mastery resets" aria-haspopup="dialog"
++                    disabled="@(!ProgressReady || Saving)" @onclick="OpenResets">
++                <span aria-hidden="true">⚠</span>
++            </button>
++            <dialog @ref="ResetDialog" class="reset-dialog" aria-label="Rule and mastery resets">
++                @resetActions
++            </dialog>
+         </header>
+ 
+         <div class="menu-grid">
+@@ -55,48 +63,54 @@
+                 var items = ItemsFor(selected).ToArray();
+                 var proficiency = items.Select(ProficiencyFor).Min();
+                 <aside class="panel selection-panel" id="selected-rule" aria-labelledby="selection-title">
+-                    <div class="selection-number">@selected.DisplayId</div>
+-                    <h2 id="selection-title">@selected.Label</h2>
+-                    <dl class="progress-list">
+-                        <div>
+-                            <dt>Progress</dt>
+-                            <dd>
+-                                @if (status.Learned)
+-                                {
+-                                    <span class="learned-badge">Learned</span>
+-                                }
+-                                else
+-                                {
+-                                    @($"{items.Count(item => LearningFor(item).Learned)}/{items.Length} learned")
+-                                }
+-                            </dd>
+-                        </div>
+-                        <div><dt>Proficiency</dt><dd>@(proficiency is { } score ? $"{score}%" : "Unpractised")</dd></div>
+-                        <div><dt>Last tested</dt><dd>@TimeLabel(status.LastTested)</dd></div>
+-                        <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
+-                    </dl>
++                    <div class="selection-heading">
++                        <div class="selection-number">@selected.DisplayId</div>
++                        <h2 id="selection-title">@selected.Label</h2>
++                    </div>
+                     <div class="actions selection-actions">
+                         <button type="button" class="button primary" disabled="@(!ProgressReady || Saving || PromptsByRule[root.Id].Length == 0)"
+                                 @onclick="() => StartLearn(selected)">Learn This</button>
+                         <button type="button" class="button" disabled="@(!CanTest(selected) || Saving)"
+                                 @onclick="() => StartTest(selected)">Test This</button>
+                     </div>
+-                    @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
+-                    {
+-                        <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
+-                    }
+-                    @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
+-                    {
+-                        <p>Test This draws from learned paragraphs in this branch.</p>
+-                    }
+-                    <details class="history" @key="root.Id">
+-                        <summary>Saved history for @root.DisplayId</summary>
+-                        @foreach (var entry in Attempts.Where(a => a.RuleId == root.Id && a.Mode is "learn" or "test").Reverse())
++                    <button class="details-toggle" type="button" aria-expanded="@(DetailsOpen ? "true" : "false")"
++                            aria-controls="selection-details" @onclick="() => DetailsOpen = !DetailsOpen">Details</button>
++                    <div class="selection-details" id="selection-details" @key="selected.Id">
++                        <dl class="progress-list">
++                            <div>
++                                <dt>Progress</dt>
++                                <dd>
++                                    @if (status.Learned)
++                                    {
++                                        <span class="learned-badge">Learned</span>
++                                    }
++                                    else
++                                    {
++                                        @($"{items.Count(item => LearningFor(item).Learned)}/{items.Length} learned")
++                                    }
++                                </dd>
++                            </div>
++                            <div><dt>Proficiency</dt><dd>@(proficiency is { } score ? $"{score}%" : "Unpractised")</dd></div>
++                            <div><dt>Last tested</dt><dd>@TimeLabel(status.LastTested)</dd></div>
++                            <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
++                        </dl>
++                        @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
++                        {
++                            <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
++                        }
++                        @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
+                         {
+-                            <p><strong>@entry.TargetId · @(entry.Mode == "learn" ? "Learn" : "Test") · @entry.Score%</strong> @entry.Date.ToLocalTime().ToString("g")</p>
+-                            <div class="rule-text">@entry.Text</div>
++                            <p>Test This draws from learned paragraphs in this branch.</p>
+                         }
+-                    </details>
++                        <details class="history" @key="root.Id">
++                            <summary>Saved history for @root.DisplayId</summary>
++                            @foreach (var entry in Attempts.Where(a => a.RuleId == root.Id && a.Mode is "learn" or "test").Reverse())
++                            {
++                                <p><strong>@entry.TargetId · @(entry.Mode == "learn" ? "Learn" : "Test") · @entry.Score%</strong> @entry.Date.ToLocalTime().ToString("g")</p>
++                                <div class="rule-text">@entry.Text</div>
++                            }
++                        </details>
++                    </div>
+                 </aside>
+             }
+         </div>
+@@ -107,9 +121,9 @@
+             <TrainingButton CssClass="button quiet" Shortcut="Escape" Disabled="@Saving" Click="OpenMainMenu">
+                 Main menu
+             </TrainingButton>
+-            <span class="mode-name">@(Learning ? "Learn" : "Test")</span>
+             @if (Learning)
+             {
++                var progress = LearningFor(target);
+                 var feedback = LastRecall?.Score switch
+                 {
+                     100 => "streak-correct",
+@@ -117,8 +131,15 @@
+                     _ => "streak-reset"
+                 };
+                 <p class="learning-progress" role="status">
+-                    <span @key="LastRecall?.Id" class="@(LearningFor(target).Learned ? "learned-badge" : null) @feedback">
+-                        @ProgressLabel(target)
++                    <span @key="LastRecall?.Id" class="@(progress.Learned ? "learned-badge" : null) @feedback">
++                        @if (progress.Learned)
++                        {
++                            <text>Learned</text>
++                        }
++                        else
++                        {
++                            @progress.Counter<span class="progress-goal"> until learned</span>
++                        }
+                     </span>
+                 </p>
+             }
+@@ -128,9 +149,17 @@
+             }
+             @if (Current?.Question is null)
+             {
+-                <button class="button settings-button" aria-haspopup="dialog" @onclick="OpenSettings">
+-                    <span aria-hidden="true">⚙</span> Settings
+-                </button>
++                <div class="settings-anchor">
++                    @if (ShowInitialsTip)
++                    {
++                        <button class="initials-tip" type="button" @onclick="() => ShowInitialsTip = false">
++                            Try Starting Letter Mode
++                        </button>
++                    }
++                    <button class="button settings-button" aria-label="Settings" aria-haspopup="dialog" @onclick="OpenSettings">
++                        <span aria-hidden="true">⚙</span><span class="settings-label">Settings</span>
++                    </button>
++                </div>
+                 <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
+                     <form method="dialog">
+                         <h2 id="settings-title">Settings</h2>
+@@ -166,7 +195,10 @@
+         @if (Current?.Question is { } question)
+         {
+             <article class="panel exercise">
+-                <p class="exercise-type">@activeRule.DisplayId · @question.Format</p>
++                <p class="exercise-type">
++                    <span>@activeRule.DisplayId · @question.Format</span>
++                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
++                </p>
+                 <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
+ 
+                 @if (question.Draw)
+@@ -244,7 +276,10 @@
+         else
+         {
+             <article class="panel exercise">
+-                <p class="exercise-type">@(Learning ? target.DisplayId : "Write the Rule")</p>
++                <p class="exercise-type">
++                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
++                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
++                </p>
+                 <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.Children.Length > 0 ? " (opening)" : "")</h1>
+ 
+                 @if (Learning)
+@@ -406,18 +441,29 @@
+     @if (Mode == "home" && Rules.Length > 0)
+     {
+         var testAvailable = CanTest();
++        var explainTest = ProgressReady && !testAvailable;
+         <nav class="home-actions" aria-label="Start training">
+             <span class="offline-state @(OfflineReady ? "ready" : "") @(UpdateReady ? "update-ready" : "")" role="status">
+-                @(UpdateReady ? "New Update Ready, Close & Reopen App" : OfflineReady ? "Ready offline" : "Progress saved on this device")
++                @if (UpdateReady)
++                {
++                    <span class="update-message">New Update Ready, Close &amp; Reopen App</span>
++                    <span class="compact-update"><span>Update Ready</span> <span>Close/Reopen App</span></span>
++                }
++                else
++                {
++                    @(OfflineReady ? "Ready offline" : "Progress saved on this device")
++                }
+             </span>
+             <div class="session-start">
+                 <div class="actions">
+                     <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)" @onclick="StartNextLearn">Learn</button>
+-                    <button type="button" class="button" disabled="@(!testAvailable || Saving)" @onclick="() => StartTest()">Test</button>
++                    <button type="button" class="button" disabled="@(!ProgressReady || Saving)"
++                            aria-disabled="@(explainTest ? "true" : null)" aria-describedby="@(explainTest ? "test-hint" : null)"
++                            @onclick="TryStartTest">Test</button>
+                 </div>
+-                @if (ProgressReady && !testAvailable)
++                @if (explainTest)
+                 {
+-                    <p>Earn a Learned badge to start Test.</p>
++                    <p id="test-hint" role="tooltip" @ref="TestHint">Earn a Learned badge to start Test.</p>
+                 }
+             </div>
+         </nav>
+diff --git a/source/Pages/Home.razor.cs b/source/Pages/Home.razor.cs
+index 44b7256..1ab2072 100644
+--- a/source/Pages/Home.razor.cs
++++ b/source/Pages/Home.razor.cs
+@@ -27,6 +27,7 @@ public partial class Home
+     private Rule[] Rules = [];
+     private IReadOnlyList<MarkedText> Marked = [];
+     private Rule? Selection;
++    private bool DetailsOpen;
+     private Rule? ActiveRule;
+     private Rule? Target;
+     private Rule? NextLearnItem;
+@@ -36,6 +37,8 @@ public partial class Home
+     private readonly MarkingSettings Settings = new();
+     private string? Celebration;
+     private ElementReference SettingsDialog;
++    private ElementReference ResetDialog;
++    private ElementReference TestHint;
+     private bool BookLeft;
+     private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
+     private string? FocusTarget;
+@@ -52,6 +55,8 @@ public partial class Home
+     private bool ShowSolution;
+     private bool LiveChecking;
+     private bool StartingLetters;
++    private bool InitialsTipChecked;
++    private bool ShowInitialsTip;
+     private bool Assisted;
+     private bool Saving;
+     private bool HistoryStarted;
+@@ -125,6 +130,17 @@ public partial class Home
+         if (FocusTarget is { } selector && Training is not null)
+         {
+             FocusTarget = null;
++            if (selector == "#write-rule" && !InitialsTipChecked)
++            {
++                InitialsTipChecked = true;
++                if (!StartingLetters && await Training.InvokeAsync<bool>("shouldShowInitialsTip"))
++                {
++                    ShowInitialsTip = true;
++                    FocusTarget = ".initials-tip";
++                    StateHasChanged();
++                    return;
++                }
++            }
+             await Training.InvokeVoidAsync("focusControl", selector);
+         }
+     }
+@@ -161,6 +177,8 @@ public partial class Home
+ 
+     private async Task SelectAsync(Rule node)
+     {
++        if (Selection != node)
++            DetailsOpen = false;
+         Selection = node;
+         if (Training is not null)
+         {
+@@ -298,18 +316,25 @@ public partial class Home
+     private string ProgressLabel(Rule item)
+     {
+         var progress = LearningFor(item);
+-        return progress.Learned ? "Learned" : $"{progress.Streak}/{progress.Required} correct answers until learned";
++        return progress.Learned ? "Learned" : $"{progress.Counter} until learned";
+     }
+ 
+     private Task<TrainingAttempt?> ApplyAction(Rule? branch, string action) =>
+         SaveAsync(branch is null ? "*" : FindRoot(branch).Id, branch?.Id ?? "*", action, 0, false, "");
+ 
++    private async Task OpenResets()
++    {
++        await Training!.InvokeVoidAsync("showResets", ResetDialog);
++    }
++
+     private async Task ResetAll(bool mastery)
+     {
+         var message = mastery
+             ? "Reset all Test ratings? Learned badges, streaks and saved attempts will be kept."
+             : "Unlearn all rules and clear every Learn streak? Test ratings and saved attempts will be kept.";
+-        if (await JS.InvokeAsync<bool>("confirm", message))
++        var confirmed = await JS.InvokeAsync<bool>("confirm", message);
++        await Training!.InvokeVoidAsync("closeResets", ResetDialog);
++        if (confirmed)
+             await ApplyAction(null, mastery ? "reset-mastery" : "unlearned");
+     }
+ 
+@@ -416,6 +441,14 @@ public partial class Home
+ 
+     private bool CanTest(Rule? selected = null) => ProgressReady && Eligible(selected).Any();
+ 
++    private async Task TryStartTest()
++    {
++        if (CanTest())
++            StartTest();
++        else if (ProgressReady && !Saving && Training is not null)
++            await Training.InvokeVoidAsync("showTestHint", TestHint);
++    }
++
+     private void StartTest(Rule? selected = null)
+     {
+         if (Saving || !CanTest(selected))
+@@ -522,6 +555,7 @@ public partial class Home
+ 
+     private async Task OpenSettings()
+     {
++        ShowInitialsTip = false;
+         if (Training is not null)
+         {
+             await Training.InvokeVoidAsync("showSettings", SettingsDialog);
+diff --git a/source/Training/Progress.cs b/source/Training/Progress.cs
+index d62d5a5..e83ac08 100644
+--- a/source/Training/Progress.cs
++++ b/source/Training/Progress.cs
+@@ -6,6 +6,8 @@ public sealed record TrainingAttempt(
+ 
+ public readonly record struct LearningProgress(int Streak, int Required, bool Learned)
+ {
++    public string Counter => $"{Streak}/{Required} correct answers";
++
+     public LearningProgress Apply(TrainingAttempt attempt) => attempt.Mode switch
+     {
+         "auto-learn" => new(0, Required, true),
+diff --git a/source/wwwroot/css/app.css b/source/wwwroot/css/app.css
+index 275c8ca..fcb8151 100644
+--- a/source/wwwroot/css/app.css
++++ b/source/wwwroot/css/app.css
+@@ -23,7 +23,7 @@
+ body { margin: 0; }
+ button, textarea, input { font: inherit; }
+ button { color: inherit; cursor: pointer; }
+-button:disabled { cursor: default; opacity: .56; }
++button:disabled, button[aria-disabled="true"] { cursor: default; opacity: .56; }
+ button:focus-visible, a:focus-visible, summary:focus-visible,
+ .choice:has(:focus-visible), .feedback-switch:has(:focus-visible) {
+     outline: 2px solid var(--gold);
+@@ -70,8 +70,19 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+ .home .notice { position: fixed; top: 0; z-index: 8; }
+ .winter-menu, .menu-grid { grid-column: 1 / -1; }
+ .winter-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+-.global-actions { justify-content: end; }
+-.global-actions .button.danger {
++.reset-toggle { display: none; }
++.reset-dialog {
++    inset: 14px var(--menu-inset) auto auto;
++    margin: 0;
++    padding: 0;
++    border: 0;
++    background: transparent;
++    overflow: visible;
++}
++.reset-dialog::backdrop { background: #051425cc; }
++.reset-dialog .global-actions { flex-direction: column; align-items: stretch; gap: 8px; }
++.reset-dialog .global-actions .button.danger { min-height: 44px; text-align: left; }
++.winter-menu .button.danger {
+     min-height: 30px;
+     padding: 4px 7px;
+     font-size: .75rem;
+@@ -80,7 +91,7 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+     border-color: #ff9a97;
+     color: white;
+ }
+-.global-actions .button.danger:hover:enabled { background: #ad3442; }
++.winter-menu .button.danger:hover:enabled { background: #ad3442; }
+ .captain-greeting {
+     display: flex;
+     align-items: center;
+@@ -119,6 +130,7 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
+ .session-start { grid-area: 3 / 1; align-self: center; }
+ .session-start .button { min-width: 6rem; }
+ .session-start p { margin: 4px 0 0; font-size: .85rem; }
++.compact-update { display: none; }
+ .offline-state {
+     color: #d2e4d6;
+     font-size: .84rem;
+@@ -159,7 +171,7 @@ kbd {
+     white-space: nowrap;
+     vertical-align: .09em;
+ }
+-.button:hover:enabled, .choice:hover { background: #315057; }
++.button:hover:enabled:not([aria-disabled="true"]), .choice:hover { background: #315057; }
+ .primary { border-color: #ffe1a5; background: var(--gold); color: #20261e; }
+ .primary:hover:enabled { background: #ffd594; }
+ .quiet { background: transparent; }
+@@ -172,7 +184,7 @@ kbd {
+ .history p { margin-top: 12px; }
+ .own-progress { margin: 12px 0; }
+ .selection-panel h2 { margin-top: 3px; }
+-.selection-number, .exercise-type, .mode-name, .part h3 {
++.selection-number, .exercise-type, .part h3 {
+     color: var(--gold);
+     font-weight: 700;
+     font-size: .86rem;
+@@ -247,7 +259,17 @@ kbd {
+ .progress-list dd { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 690; }
+ .selection-actions { margin-bottom: 4px; }
+ .history .rule-text { margin-top: 6px; }
+-.selection-panel { overflow-wrap: anywhere; }
++.selection-panel {
++    display: grid;
++    grid-template-columns: minmax(0, 1fr);
++    grid-auto-rows: max-content;
++    align-content: start;
++    overflow-wrap: anywhere;
++}
++.details-toggle { display: none; }
++.selection-details { display: contents; }
++/* On wider screens, keep progress between the title and the actions. */
++.selection-actions { grid-row: 3; }
+ 
+ .practice {
+     display: flex;
+@@ -262,13 +284,13 @@ kbd {
+     padding: 8px 10px;
+     display: flex;
+     align-items: center;
+-    gap: 8px 12px;
+-    flex-wrap: wrap;
++    gap: 12px;
+     border: 1px solid var(--line);
+     border-radius: 12px;
+     background: var(--panel);
+ }
+-.learning-progress { margin-inline-start: auto; color: var(--text); font-size: .9rem; font-weight: 650; }
++.exercise-type { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
++.learning-progress { margin-inline-start: auto; color: var(--text); font-size: .9rem; font-weight: 650; white-space: nowrap; }
+ .streak-correct { animation: fade-green 500ms ease-in-out; }
+ @keyframes fade-green {
+     50% { color: #69efaa; }
+@@ -285,8 +307,33 @@ kbd {
+     10%, 50%, 90% { transform: translateX(-3px); }
+     30%, 70% { transform: translateX(3px); }
+ }
+-.settings-button { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; min-height: 40px; padding: 4px 10px; font-size: .875rem; }
+-.settings-button span { font-size: 1.1rem; line-height: 1; }
++.settings-anchor { position: relative; margin-inline-start: auto; flex: none; }
++.settings-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; font-size: .875rem; }
++.initials-tip {
++    position: absolute;
++    inset: calc(100% + 12px) 0 auto auto;
++    width: max-content;
++    max-width: 85vw;
++    padding: 9px 14px;
++    border: 0;
++    border-radius: 8px;
++    color: var(--ink);
++    background: var(--gold);
++    font-weight: 700;
++    font-size: .9rem;
++    box-shadow: 0 4px 14px #06132577;
++}
++.initials-tip::after {
++    content: "";
++    position: absolute;
++    right: 16px;
++    top: -6px;
++    width: 12px;
++    height: 12px;
++    transform: rotate(45deg);
++    background: inherit;
++}
++.settings-button span[aria-hidden] { font-size: 1.1rem; line-height: 1; }
+ .exercise { flex: 1 0 auto; }
+ .practice:has(.result) .exercise { flex: none; margin-bottom: 14px; }
+ .exercise:has(.recall-editor), .exercise form { display: flex; flex-direction: column; }
+@@ -514,39 +561,150 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
+     .rule-children { margin-inline: 5px 0; padding-left: 5px; }
+ }
+ @media (max-width: 760px) {
+-    .home { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; }
+-    .winter-menu { flex-wrap: wrap; }
+-    .global-actions { justify-content: start; gap: 6px; }
+-    .menu-grid { grid-template-columns: minmax(0, 1fr); }
+-    .rules-panel { height: max(265px, 44dvh); padding: 10px; }
+-    .selection-panel { position: static; }
+-    .history[open] { max-height: 48dvh; overflow-y: auto; }
++    kbd, .settings-label { display: none; }
++    .settings-button { width: 44px; min-height: 44px; justify-content: center; padding: 0; }
++    .home {
++        grid-template-columns: auto minmax(0, 1fr) auto;
++        grid-template-rows: auto minmax(320px, 1fr) auto;
++        column-gap: 6px;
++    }
++    .winter-menu > .global-actions, .home .source-links a, .update-message { display: none; }
++    .reset-toggle {
++        display: block;
++        flex: none;
++        width: 44px;
++        padding: 0;
++        border-color: #ff9a97;
++        background: #882639;
++        color: white;
++        font: 1.65rem/1 "Segoe UI Symbol", system-ui, sans-serif;
++    }
++    .reset-toggle:hover:enabled { background: #ad3442; }
++    .menu-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) fit-content(65%); gap: 10px; }
++    .rules-panel { padding: 10px; }
++    .selection-panel {
++        grid-template-columns: minmax(0, 1fr) auto;
++        grid-template-rows: auto auto minmax(0, 1fr);
++        padding: 10px 12px;
++        column-gap: 6px;
++        scrollbar-gutter: auto;
++    }
++    .selection-heading, .selection-details { grid-column: 1 / -1; }
++    .selection-heading { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
++    .selection-number { flex: none; }
++    .selection-heading h2 { margin: 0; font-size: 1.25rem; }
++    .selection-actions { grid-row: 2; gap: 6px; margin: 0; }
++    .selection-actions .button { padding: 6px 9px; font-size: .875rem; }
++    .details-toggle {
++        display: flex;
++        align-items: center;
++        gap: 6px;
++        min-height: 44px;
++        padding: 0 4px;
++        background: transparent;
++        border: 0;
++        color: var(--gold);
++        font-size: .875rem;
++        font-weight: 700;
++    }
++    .details-toggle::after {
++        content: "";
++        width: 7px;
++        height: 7px;
++        border: solid currentColor;
++        border-width: 0 2px 2px 0;
++        transform: rotate(45deg) translateY(-2px);
++    }
++    .details-toggle[aria-expanded="true"]::after { transform: rotate(225deg) translateY(-2px); }
++    .selection-details { display: block; overflow-y: auto; }
++    .details-toggle[aria-expanded="false"] + .selection-details { display: none; }
+     .progress-list { margin: 10px 0; }
+     .progress-list > div { padding: 4px 0; }
+-    .home .offline-state { grid-area: 3 / 1 / 4 / -1; justify-self: center; }
+-    .session-start { grid-area: 4 / 1; }
++    .home .offline-state {
++        justify-self: center;
++        display: flex;
++        align-items: center;
++        text-align: center;
++        text-wrap: balance;
++        font-size: .75rem;
++        line-height: 1.25;
++        padding: 6px;
++    }
++    .offline-state.ready::before { flex: none; width: 8px; height: 8px; margin-right: 5px; }
++    .compact-update { display: grid; font-size: clamp(.6875rem, 3.4vw, .75rem); }
++    .compact-update span { grid-area: 1 / 1; }
++    @media (prefers-reduced-motion: no-preference) {
++        .compact-update { --update-cycle: 4s; }
++        .compact-update span:first-child { animation: update-label var(--update-cycle) steps(1) infinite; }
++        .compact-update span + span {
++            animation: update-label var(--update-cycle) steps(1) calc(var(--update-cycle) / -2) infinite,
++                       update-width var(--update-cycle) ease-in-out infinite;
++        }
++    }
++    @media (prefers-reduced-motion: reduce) {
++        .compact-update span { grid-area: auto; }
++    }
+     .session-start .button { min-width: 4rem; }
+-    .home .source-links { grid-area: 4 / 2; }
+-    .source-links { font-size: .77rem; }
++    .session-start { position: relative; }
++    #test-hint {
++        visibility: hidden;
++        position: absolute;
++        bottom: calc(100% + 10px);
++        left: 0;
++        width: max-content;
++        max-width: 85vw;
++        margin: 0;
++        padding: 8px 12px;
++        border-radius: 8px;
++        background: var(--gold);
++        color: var(--ink);
++        font-weight: 650;
++        pointer-events: none;
++    }
++    #test-hint::after {
++        content: "";
++        position: absolute;
++        left: calc(6rem + 4px);
++        bottom: -5px;
++        width: 10px;
++        height: 10px;
++        transform: rotate(45deg);
++        background: inherit;
++    }
++    .home .source-links { align-self: center; }
++    /* Allow for the corners at either tilt without adding scrollable overflow. */
++    .winter-book { margin: 7px 4px 7px 0; }
++    .winter-book img { width: clamp(44px, 16vw, 68px); }
++    .practice .source-links { display: none; }
+     .feedback-switch { font-size: .84rem; }
+-    .app-shell.practice { padding: 10px 8px 4.5rem; }
+-    .learning-progress { margin-inline-start: 0; }
++    .app-shell.practice { padding: 10px 8px; }
++    .exercise-bar { gap: 6px; padding-inline: 6px; }
++    .exercise-bar .button:not(.settings-button) { padding-inline: 8px; }
++    .learning-progress { font-size: clamp(.75rem, 3.5vw, .9rem); }
++    .learning-progress .progress-goal { display: none; }
+ }
+ @media (max-width: 600px) {
+     .settings-dialog { padding: 16px; }
+     .marking-time { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 8px; }
+     .marking-time span:first-child { text-align: end; }
+-    .marking-time kbd { grid-column: 1 / -1; justify-self: center; margin: 0; }
+ }
+ @media (max-width: 480px) {
+     .rule-row { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 0; }
+     .row-actions { grid-column: 2; width: auto; flex-direction: row; justify-content: start; gap: 8px; }
+     .status-light { grid-column: 3; grid-row: 1; }
+     .row-actions button { min-height: 36px; }
+-    .home .source-links { max-width: 142px; text-align: end; }
+     .session-start .actions { gap: 4px; }
+     .session-start .button { padding: 7px; min-width: 0; }
+-    .session-start p { max-width: 18ch; }
++    #test-hint::after { left: 4.875rem; }
++}
++/* Let the shorter label set the grid width while the longer one is hidden. */
++@keyframes update-width {
++    0%, 50%, 100% { margin-inline: 0; }
++    10%, 40% { margin-inline: -1em; }
++}
++@keyframes update-label {
++    0% { opacity: 1; }
++    50%, 100% { opacity: 0; }
+ }
+ @media (min-width: 761px) and (max-height: 600px) {
+     .home { gap: 6px; padding-top: 6px; }
+diff --git a/source/wwwroot/service-worker.published.js b/source/wwwroot/service-worker.published.js
+index 37d877b..8de58d9 100644
+--- a/source/wwwroot/service-worker.published.js
++++ b/source/wwwroot/service-worker.published.js
+@@ -5,6 +5,11 @@ self.importScripts('./service-worker-assets.js');
+ self.addEventListener('install', event => event.waitUntil(onInstall(event)));
+ self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
+ self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
++self.addEventListener('message', event => {
++    if (event.data === 'get-build-version') {
++        event.source.postMessage({ buildVersion: self.assetsManifest.version });
++    }
++});
+ 
+ const cacheNamePrefix = `captain-roger-${self.registration.scope}-`;
+ const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
+diff --git a/source/wwwroot/training.js b/source/wwwroot/training.js
+index 7b1d788..9dc9ff1 100644
+--- a/source/wwwroot/training.js
++++ b/source/wwwroot/training.js
+@@ -98,11 +98,46 @@ export async function saveAttempt(attempt) {
+   });
+ }
+ 
++const tipKey = 'starting-letter-tip:' + document.baseURI;
++let activeBuild;
++let tipShown = false;
++
++function rememberTip() {
++  try {
++    localStorage.setItem(tipKey, activeBuild ?? 'local');
++  } catch {
++    // The in-memory flag still prevents repeats while this page is open.
++  }
++}
++
++export function shouldShowInitialsTip() {
++  if (tipShown || navigator.maxTouchPoints === 0) return false;
++  try {
++    const seen = localStorage.getItem(tipKey);
++    if (seen && (!activeBuild || seen === activeBuild)) return false;
++  } catch {
++    // Storage can be blocked even when the app is usable.
++  }
++  tipShown = true;
++  rememberTip();
++  return true;
++}
++
+ export async function offlineReady() {
+   if (!('serviceWorker' in navigator)) return false;
+   await navigator.serviceWorker.ready;
+-  if (navigator.serviceWorker.controller) return true;
+-  await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
++  if (!navigator.serviceWorker.controller) {
++    await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
++  }
++  // Ask the controlling worker, since a newer build may still be waiting.
++  if (navigator.maxTouchPoints > 0) {
++    navigator.serviceWorker.addEventListener('message', event => {
++      if (event.source !== navigator.serviceWorker.controller || !event.data?.buildVersion) return;
++      activeBuild = event.data.buildVersion;
++      if (tipShown) rememberTip();
++    });
++    navigator.serviceWorker.controller.postMessage('get-build-version');
++  }
+   return true;
+ }
+ 
+@@ -155,6 +190,22 @@ export function showSettings(dialog) {
+   dialog.showModal();
+ }
+ 
++export function showResets(dialog) {
++  // Only the backdrop targets the dialog itself. Its buttons have their own handlers.
++  dialog.onclick = event => {
++    if (event.target === dialog) dialog.close();
++  };
++  dialog.showModal();
++}
++
++export function closeResets(dialog) {
++  dialog.close();
++}
++
++export function showTestHint(hint) {
++  hint.animate({ visibility: ['visible', 'visible'] }, 500);
++}
++
+ export function insertLineBreak() {
+   const editor = document.querySelector('.recall-editor textarea:not([readonly])');
+   if (!editor) return;
+@@ -198,11 +249,23 @@ document.addEventListener('compositionend', event => {
+   }
+ });
+ 
++// Dismiss before the tap completes without cancelling the original control's action.
++document.addEventListener('pointerdown', event => {
++  const tip = document.querySelector('.initials-tip');
++  if (tip && !tip.contains(event.target)) tip.click();
++}, true);
++
+ document.addEventListener('keydown', event => {
+   const practice = document.querySelector('[data-practice]');
+   if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+ 
+   const target = event.target;
++  const tip = practice.querySelector('.initials-tip');
++  if (tip && event.key === 'Escape') {
++    event.preventDefault();
++    tip.click();
++    return;
++  }
+   if (target instanceof HTMLTextAreaElement && !target.readOnly && !event.altKey && event.key !== 'Escape') {
+     if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
+       event.preventDefault();

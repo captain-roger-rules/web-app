@@ -35,7 +35,7 @@
       },
       {
         "id": "1(e)",
-        "label": "Special construction",
+        "label": "Special vessels",
         "text": "Whenever the Government concerned shall have determined that a vessel of special construction or purpose cannot comply fully with the provisions of any of these Rules with respect to the number, position, range or arc of visibility of lights or shapes, as well as to the disposition and characteristics of sound-signalling appliances, such vessel shall comply with such other provisions in regard to the number, position, range or arc of visibility of lights or shapes, as well as to the disposition and characteristics of sound-signalling appliances, as her Government shall have determined to be the closest possible compliance with these Rules in respect of that vessel.",
         "testTogether": false,
         "children": []
@@ -51,14 +51,14 @@
     "children": [
       {
         "id": "2(a)",
-        "label": "Due precautions",
+        "label": "Neglect",
         "text": "Nothing in these Rules shall exonorate any vessel, or the owner, master or crew thereof, from the consequences of any neglect to comply with these Rules or of the neglect of any precaution which may be required by the ordinary practice of seamen, or by the special circumstances of the case.",
         "testTogether": false,
         "children": []
       },
       {
         "id": "2(b)",
-        "label": "Immediate danger",
+        "label": "Dangers",
         "text": "In construing and complying with these Rules due regard shall be had to all dangers of navigation and collision and to any special circumstances, including the limitations of the vessels involved, which may make a departure from these Rules necessary to avoid immediate danger.",
         "testTogether": false,
         "children": []
@@ -81,21 +81,21 @@
       },
       {
         "id": "3(b)",
-        "label": "Power-driven",
+        "label": "PDV",
         "text": "The term \"power-driven vessel\" means any vessel propelled by machinery.",
         "testTogether": false,
         "children": []
       },
       {
         "id": "3(c)",
-        "label": "Sailing",
+        "label": "SV",
         "text": "The term \"sailing vessel\" means any vessel under sail provided that propelling machinery, if fitted, is not being used.",
         "testTogether": false,
         "children": []
       },
       {
         "id": "3(d)",
-        "label": "Fishing",
+        "label": "VEIF",
         "text": "The term \"vessel engaged in fishing\" means any vessel fishing with nets, lines, trawls or other fishing apparatus which restrict manoeuvrability, but does not include a vessel fishing with trolling lines or other fishing apparatus which do not restrict manoeuvrability.",
         "testTogether": false,
         "children": []
@@ -116,13 +116,13 @@
       },
       {
         "id": "3(g)",
-        "label": "Restricted manoeuvrability",
+        "label": "RAM",
         "text": "The term \"vessel restricted in her ability to manoeuvre\" means a vessel which from the nature of her work is restricted in her ability to manoeuvre as required by these Rules and is therefore unable to keep out of the way of another vessel. The term \"vessels restricted in their ability to manoeuvre\" shall include but not be limited to:",
         "testTogether": false,
         "children": [
           {
             "id": "3(g)(i)",
-            "label": "Navigation marks",
+            "label": "Mark servicing",
             "text": "a vessel engaged in laying, servicing or picking up a navigation mark, submarine cable or pipeline;",
             "testTogether": false,
             "children": []
@@ -136,21 +136,21 @@
           },
           {
             "id": "3(g)(iii)",
-            "label": "Underway transfer",
+            "label": "RASing",
             "text": "a vessel engaged in replenishment or transferring persons, provisions or cargo while underway;",
             "testTogether": false,
             "children": []
           },
           {
             "id": "3(g)(iv)",
-            "label": "Aircraft operations",
+            "label": "Flying",
             "text": "a vessel engaged in the launching or recovery of aircraft;",
             "testTogether": false,
             "children": []
           },
           {
             "id": "3(g)(v)",
-            "label": "Mine clearance",
+            "label": "MCM Ops",
             "text": "a vessel engaged in mine clearance operations;",
             "testTogether": false,
             "children": []
@@ -166,7 +166,7 @@
       },
       {
         "id": "3(h)",
-        "label": "Draught constraint",
+        "label": "CBD",
         "text": "The term \"vessel constrained by her draught\" means a power-driven vessel which, because of her draught in relation to the available depth and width of navigable water, is severely restricted in her ability to deviate from the course she is following.",
         "testTogether": false,
         "children": []
@@ -187,14 +187,14 @@
       },
       {
         "id": "3(k)",
-        "label": "Visual contact",
+        "label": "In sight",
         "text": "Vessels shall be deemed to be in sight of one another only when one can be observed visually from the other.",
         "testTogether": false,
         "children": []
       },
       {
         "id": "3(l)",
-        "label": "Restricted visibility",
+        "label": "Res vis",
         "text": "The term \"restricted visibility\" means any condition in which visibility is restricted by fog, mist, falling snow, heavy rainstorms, sandstorms, and any other similar causes.",
         "testTogether": false,
         "children": []
@@ -286,7 +286,7 @@
       },
       {
         "id": "6(b)",
-        "label": "Radar vessels",
+        "label": "Vessels with Radar",
         "text": "Additionally, by vessels with operational radar:",
         "testTogether": false,
         "children": [
@@ -327,7 +327,7 @@
           },
           {
             "id": "6(b)(vi)",
-            "label": "Radar assessment",
+            "label": "Range assessment",
             "text": "the more exact assessment of the visibility that may be possible when radar is used to determine the range of vessels or other objects in the vicinity.",
             "testTogether": false,
             "children": []
@@ -485,7 +485,7 @@
       },
       {
         "id": "9(c)",
-        "label": "Fishing vessels",
+        "label": "VEIFs",
         "text": "A vessel engaged in fishing shall not impede the passage of any other vessel navigating within a narrow channel or fairway.",
         "testTogether": false,
         "children": []
@@ -727,7 +727,7 @@
       },
       {
         "id": "12(b)",
-        "label": "Windward side",
+        "label": "Windward",
         "text": "For the purposes of this Rule the windward side shall be deemed to be the side opposite to that on which the mainsail is carried or, in the case of a square-rigged vessel, the side opposite to that on which the largest fore-and-aft sail is carried.",
         "testTogether": false,
         "children": []
@@ -880,7 +880,7 @@
     "children": [
       {
         "id": "18(a)",
-        "label": "Power-driven",
+        "label": "PDVs",
         "text": "A power-driven vessel underway shall keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -916,7 +916,7 @@
       },
       {
         "id": "18(b)",
-        "label": "Sailing",
+        "label": "SVs",
         "text": "A sailing vessel underway shall keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -945,7 +945,7 @@
       },
       {
         "id": "18(c)",
-        "label": "Fishing",
+        "label": "VEIFs",
         "text": "A vessel engaged in fishing when underway shall, so far as possible, keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -967,7 +967,7 @@
       },
       {
         "id": "18(d)",
-        "label": "Draught constraint",
+        "label": "CBD vessels",
         "text": "",
         "testTogether": false,
         "children": [
@@ -1042,7 +1042,7 @@
       },
       {
         "id": "19(c)",
-        "label": "Visibility conditions",
+        "label": "Vis conditions",
         "text": "Every vessel shall have due regard to the prevailing circumstances and conditions of restricted visibility when complying with the Rules of Section I of this Part.",
         "testTogether": false,
         "children": []

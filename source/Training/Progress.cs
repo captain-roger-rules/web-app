@@ -6,6 +6,8 @@ public sealed record TrainingAttempt(
 
 public readonly record struct LearningProgress(int Streak, int Required, bool Learned)
 {
+    public string Counter => $"{Streak}/{Required} correct answers";
+
     public LearningProgress Apply(TrainingAttempt attempt) => attempt.Mode switch
     {
         "auto-learn" => new(0, Required, true),
@@ -24,7 +26,8 @@ public static class LegacyHistory
     {
         var lines = attempt.Text.ReplaceLineEndings("\n").Split('\n');
         var reference = branch.FullText().Split('\n');
-        var items = branch.RecallUnits().ToArray();
+        // Historical answers used the original numbered lines, even for grouped lists.
+        var items = branch.DescendantsAndSelf().Where(item => item.Text.Length > 0).ToArray();
         if (reference.Length != items.Length) yield break;
         var markers = items.Select((item, index) => reference[index][..^item.Text.Length]).ToArray();
         var complete = lines.Length == items.Length && markers.Select((prefix, index) =>

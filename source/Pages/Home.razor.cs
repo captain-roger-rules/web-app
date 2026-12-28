@@ -27,6 +27,7 @@ public partial class Home
     private Rule[] Rules = [];
     private IReadOnlyList<MarkedText> Marked = [];
     private Rule? Selection;
+    private bool DetailsOpen;
     private Rule? ActiveRule;
     private Rule? Target;
     private Rule? NextLearnItem;
@@ -36,6 +37,8 @@ public partial class Home
     private readonly MarkingSettings Settings = new();
     private string? Celebration;
     private ElementReference SettingsDialog;
+    private ElementReference ResetDialog;
+    private ElementReference TestHint;
     private bool BookLeft;
     private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
     private string? FocusTarget;
@@ -50,16 +53,19 @@ public partial class Home
     private bool ShowReference;
     private bool ShowAttempts;
     private bool ShowSolution;
-    private bool LiveChecking;
+    private bool LiveChecking = true;
     private bool StartingLetters;
+    private bool InitialsTipChecked;
+    private bool ShowInitialsTip;
     private bool Assisted;
     private bool Saving;
     private bool HistoryStarted;
     private bool ProgressReady;
     private bool OfflineReady;
+    private bool UpdateReady;
 
     private bool Learning => Mode == "learn";
-    private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
+    private string ExpectedText => Learning ? Target?.RecallText ?? "" : Current?.Expected ?? "";
     private string? CompletionText => StartingLetters ? ExpectedText : null;
     private bool CanSubmit => Result is null && (Current?.Question is { } question
         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
@@ -100,6 +106,7 @@ public partial class Home
             try
             {
                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
+                LiveChecking = await Training.InvokeAsync<bool>("readLiveChecking");
                 Greeting = await Training.InvokeAsync<string>("openGreeting");
                 var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
                 Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
@@ -124,6 +131,17 @@ public partial class Home
         if (FocusTarget is { } selector && Training is not null)
         {
             FocusTarget = null;
+            if (selector == "#write-rule" && !InitialsTipChecked)
+            {
+                InitialsTipChecked = true;
+                if (!StartingLetters && await Training.InvokeAsync<bool>("shouldShowInitialsTip"))
+                {
+                    ShowInitialsTip = true;
+                    FocusTarget = ".initials-tip";
+                    StateHasChanged();
+                    return;
+                }
+            }
             await Training.InvokeVoidAsync("focusControl", selector);
         }
     }
@@ -134,6 +152,12 @@ public partial class Home
         {
             OfflineReady = await module.InvokeAsync<bool>("offlineReady");
             await InvokeAsync(StateHasChanged);
+            if (OfflineReady)
+            {
+                await module.InvokeVoidAsync("waitForUpdate");
+                UpdateReady = true;
+                await InvokeAsync(StateHasChanged);
+            }
         }
         catch (JSException)
         {
@@ -154,6 +178,8 @@ public partial class Home
 
     private async Task SelectAsync(Rule node)
     {
+        if (Selection != node)
+            DetailsOpen = false;
         Selection = node;
         if (Training is not null)
         {
@@ -178,6 +204,11 @@ public partial class Home
 
     private void ApplyAttempt(TrainingAttempt attempt)
     {
+        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
+        // Before version 3 these IDs scored just the introductory sentence.
+        if (branch?.TestTogether == true && attempt.Version < 3 && attempt.Mode is "learn" or "test")
+            return;
+
         if (attempt.Mode == "test")
         {
             LatestTests[attempt.TargetId] = attempt;
@@ -186,7 +217,6 @@ public partial class Home
 
         // Old manual awards recorded only the root, even for child selections.
         if (attempt.Mode == "learned") return;
-        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
         if (attempt.Mode == "learn")
         {
             if (!RootsByNode.TryGetValue(attempt.RuleId, out var root)) return;
@@ -201,7 +231,8 @@ public partial class Home
             {
                 foreach (var passage in LegacyHistory.Passages(branch, attempt))
                 {
-                    RecordLearn(Nodes[passage.TargetId], passage);
+                    var item = Nodes[passage.TargetId];
+                    if (!item.TestTogether) RecordLearn(item, passage);
                 }
             }
             else if (branch.Text.Length > 0 && !string.IsNullOrWhiteSpace(attempt.Text))
@@ -291,18 +322,25 @@ public partial class Home
     private string ProgressLabel(Rule item)
     {
         var progress = LearningFor(item);
-        return progress.Learned ? "Learned" : $"{progress.Streak}/{progress.Required} correct answers until learned";
+        return progress.Learned ? "Learned" : $"{progress.Counter} until learned";
     }
 
     private Task<TrainingAttempt?> ApplyAction(Rule? branch, string action) =>
         SaveAsync(branch is null ? "*" : FindRoot(branch).Id, branch?.Id ?? "*", action, 0, false, "");
+
+    private async Task OpenResets()
+    {
+        await Training!.InvokeVoidAsync("showResets", ResetDialog);
+    }
 
     private async Task ResetAll(bool mastery)
     {
         var message = mastery
             ? "Reset all Test ratings? Learned badges, streaks and saved attempts will be kept."
             : "Unlearn all rules and clear every Learn streak? Test ratings and saved attempts will be kept.";
-        if (await JS.InvokeAsync<bool>("confirm", message))
+        var confirmed = await JS.InvokeAsync<bool>("confirm", message);
+        await Training!.InvokeVoidAsync("closeResets", ResetDialog);
+        if (confirmed)
             await ApplyAction(null, mastery ? "reset-mastery" : "unlearned");
     }
 
@@ -390,7 +428,7 @@ public partial class Home
             // reproduces the saved score, without rewriting the attempt.
             foreach (var attempt in PastAttempts.Where(a => a.Score < 100))
             {
-                var marking = RecallMarking.Check(attempt.Text, Target.Text, live: false, Settings);
+                var marking = RecallMarking.Check(attempt.Text, ExpectedText, live: false, Settings);
                 if (marking.Score == attempt.Score) SubmittedMarks[attempt.Id] = marking.Parts;
             }
             ResetAnswer();
@@ -408,6 +446,14 @@ public partial class Home
     }
 
     private bool CanTest(Rule? selected = null) => ProgressReady && Eligible(selected).Any();
+
+    private async Task TryStartTest()
+    {
+        if (CanTest())
+            StartTest();
+        else if (ProgressReady && !Saving && Training is not null)
+            await Training.InvokeVoidAsync("showTestHint", TestHint);
+    }
 
     private void StartTest(Rule? selected = null)
     {
@@ -515,6 +561,7 @@ public partial class Home
 
     private async Task OpenSettings()
     {
+        ShowInitialsTip = false;
         if (Training is not null)
         {
             await Training.InvokeVoidAsync("showSettings", SettingsDialog);
@@ -523,11 +570,12 @@ public partial class Home
 
     private void RefreshMarks() => UpdateText(Written);
 
-    private void ChangeLive(ChangeEventArgs change)
+    private async Task ChangeLive(ChangeEventArgs change)
     {
-        LiveChecking = change.Value is not true;
+        LiveChecking = change.Value is true;
         Assisted |= Mode == "test" && LiveChecking;
         UpdateText(Written);
+        await Training!.InvokeVoidAsync("saveLiveChecking", LiveChecking);
     }
 
     private void UpdateText(string text)
@@ -611,7 +659,7 @@ public partial class Home
         Saving = true;
         Error = null;
         var attempt = new TrainingAttempt(Guid.NewGuid().ToString("N"), ruleId, targetId,
-            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 2);
+            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 3);
         try
         {
             await Training.InvokeVoidAsync("saveAttempt", attempt);

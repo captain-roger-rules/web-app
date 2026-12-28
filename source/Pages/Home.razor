@@ -17,6 +17,10 @@
     }
     else if (Mode == "home")
     {
+        RenderFragment resetActions = @<div class="actions global-actions">
+            <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(false)">⚠ Unlearn All Rules</button>
+            <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(true)">⚠ Reset All Mastery</button>
+        </div>;
         <header class="winter-menu">
             <div class="captain-greeting">
                 <img src="menu/captain-roger-32.webp" alt="Captain Roger" width="32" height="32" />
@@ -25,10 +29,14 @@
                     <SpeechBubble Module="Training!" Line="@greeting" />
                 }
             </div>
-            <div class="actions global-actions">
-                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(false)">⚠ Unlearn All Rules</button>
-                <button class="button danger" disabled="@(!ProgressReady || Saving)" @onclick="() => ResetAll(true)">⚠ Reset All Mastery</button>
-            </div>
+            @resetActions
+            <button type="button" class="button reset-toggle" aria-label="Rule and mastery resets" aria-haspopup="dialog"
+                    disabled="@(!ProgressReady || Saving)" @onclick="OpenResets">
+                <span aria-hidden="true">⚠</span>
+            </button>
+            <dialog @ref="ResetDialog" class="reset-dialog" aria-label="Rule and mastery resets">
+                @resetActions
+            </dialog>
         </header>
 
         <div class="menu-grid">
@@ -55,48 +63,54 @@
                 var items = ItemsFor(selected).ToArray();
                 var proficiency = items.Select(ProficiencyFor).Min();
                 <aside class="panel selection-panel" id="selected-rule" aria-labelledby="selection-title">
-                    <div class="selection-number">@selected.DisplayId</div>
-                    <h2 id="selection-title">@selected.Label</h2>
-                    <dl class="progress-list">
-                        <div>
-                            <dt>Progress</dt>
-                            <dd>
-                                @if (status.Learned)
-                                {
-                                    <span class="learned-badge">Learned</span>
-                                }
-                                else
-                                {
-                                    @($"{items.Count(item => LearningFor(item).Learned)}/{items.Length} learned")
-                                }
-                            </dd>
-                        </div>
-                        <div><dt>Proficiency</dt><dd>@(proficiency is { } score ? $"{score}%" : "Unpractised")</dd></div>
-                        <div><dt>Last tested</dt><dd>@TimeLabel(status.LastTested)</dd></div>
-                        <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
-                    </dl>
+                    <div class="selection-heading">
+                        <div class="selection-number">@selected.DisplayId</div>
+                        <h2 id="selection-title">@selected.Label</h2>
+                    </div>
                     <div class="actions selection-actions">
                         <button type="button" class="button primary" disabled="@(!ProgressReady || Saving || PromptsByRule[root.Id].Length == 0)"
                                 @onclick="() => StartLearn(selected)">Learn This</button>
                         <button type="button" class="button" disabled="@(!CanTest(selected) || Saving)"
                                 @onclick="() => StartTest(selected)">Test This</button>
                     </div>
-                    @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
-                    {
-                        <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
-                    }
-                    @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
-                    {
-                        <p>Test This draws from learned paragraphs in this branch.</p>
-                    }
-                    <details class="history" @key="root.Id">
-                        <summary>Saved history for @root.DisplayId</summary>
-                        @foreach (var entry in Attempts.Where(a => a.RuleId == root.Id && a.Mode is "learn" or "test").Reverse())
+                    <button class="details-toggle" type="button" aria-expanded="@(DetailsOpen ? "true" : "false")"
+                            aria-controls="selection-details" @onclick="() => DetailsOpen = !DetailsOpen">Details</button>
+                    <div class="selection-details" id="selection-details" @key="selected.Id">
+                        <dl class="progress-list">
+                            <div>
+                                <dt>Progress</dt>
+                                <dd>
+                                    @if (status.Learned)
+                                    {
+                                        <span class="learned-badge">Learned</span>
+                                    }
+                                    else
+                                    {
+                                        @($"{items.Count(item => LearningFor(item).Learned)}/{items.Length} learned")
+                                    }
+                                </dd>
+                            </div>
+                            <div><dt>Proficiency</dt><dd>@(proficiency is { } score ? $"{score}%" : "Unpractised")</dd></div>
+                            <div><dt>Last tested</dt><dd>@TimeLabel(status.LastTested)</dd></div>
+                            <div><dt>Mastery</dt><dd><span class="status-light @status.Mastery.Colour"></span>@status.Mastery.Label</dd></div>
+                        </dl>
+                        @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
                         {
-                            <p><strong>@entry.TargetId · @(entry.Mode == "learn" ? "Learn" : "Test") · @entry.Score%</strong> @entry.Date.ToLocalTime().ToString("g")</p>
-                            <div class="rule-text">@entry.Text</div>
+                            <p class="own-progress">@(selected.HasSeparateChildren ? "Opening · " : "")@ProgressLabel(selected)</p>
                         }
-                    </details>
+                        @if (selected.HasSeparateChildren && !status.Learned && CanTest(selected))
+                        {
+                            <p>Test This draws from learned paragraphs in this branch.</p>
+                        }
+                        <details class="history" @key="root.Id">
+                            <summary>Saved history for @root.DisplayId</summary>
+                            @foreach (var entry in Attempts.Where(a => a.RuleId == root.Id && a.Mode is "learn" or "test").Reverse())
+                            {
+                                <p><strong>@entry.TargetId · @(entry.Mode == "learn" ? "Learn" : "Test") · @entry.Score%</strong> @entry.Date.ToLocalTime().ToString("g")</p>
+                                <div class="rule-text">@entry.Text</div>
+                            }
+                        </details>
+                    </div>
                 </aside>
             }
         </div>
@@ -107,9 +121,9 @@
             <TrainingButton CssClass="button quiet" Shortcut="Escape" Disabled="@Saving" Click="OpenMainMenu">
                 Main menu
             </TrainingButton>
-            <span class="mode-name">@(Learning ? "Learn" : "Test")</span>
             @if (Learning)
             {
+                var progress = LearningFor(target);
                 var feedback = LastRecall?.Score switch
                 {
                     100 => "streak-correct",
@@ -117,8 +131,15 @@
                     _ => "streak-reset"
                 };
                 <p class="learning-progress" role="status">
-                    <span @key="LastRecall?.Id" class="@(LearningFor(target).Learned ? "learned-badge" : null) @feedback">
-                        @ProgressLabel(target)
+                    <span @key="LastRecall?.Id" class="@(progress.Learned ? "learned-badge" : null) @feedback">
+                        @if (progress.Learned)
+                        {
+                            <text>Learned</text>
+                        }
+                        else
+                        {
+                            @progress.Counter<span class="progress-goal"> until learned</span>
+                        }
                     </span>
                 </p>
             }
@@ -128,9 +149,17 @@
             }
             @if (Current?.Question is null)
             {
-                <button class="button settings-button" aria-haspopup="dialog" @onclick="OpenSettings">
-                    <span aria-hidden="true">⚙</span> Settings
-                </button>
+                <div class="settings-anchor">
+                    @if (ShowInitialsTip)
+                    {
+                        <button class="initials-tip" type="button" @onclick="() => ShowInitialsTip = false">
+                            Try Starting Letter Mode
+                        </button>
+                    }
+                    <button class="button settings-button" aria-label="Settings" aria-haspopup="dialog" @onclick="OpenSettings">
+                        <span aria-hidden="true">⚙</span><span class="settings-label">Settings</span>
+                    </button>
+                </div>
                 <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
                     <form method="dialog">
                         <h2 id="settings-title">Settings</h2>
@@ -142,11 +171,11 @@
                             </label>
                             <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
                             <label class="feedback-switch marking-time">
-                                <span>Mark in Real Time</span>
-                                <input type="checkbox" role="switch" aria-label="Mark when Submitted" checked="@(!LiveChecking)"
+                                <span>Mark when Submitted</span>
+                                <input type="checkbox" role="switch" aria-label="Mark in Real Time" checked="@LiveChecking"
                                        aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
                                 <span class="switch-track" aria-hidden="true"></span>
-                                <span>Mark when Submitted</span>
+                                <span>Mark in Real Time</span>
                                 <kbd>Alt+L</kbd>
                             </label>
                         </fieldset>
@@ -166,7 +195,10 @@
         @if (Current?.Question is { } question)
         {
             <article class="panel exercise">
-                <p class="exercise-type">@activeRule.DisplayId · @question.Format</p>
+                <p class="exercise-type">
+                    <span>@activeRule.DisplayId · @question.Format</span>
+                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+                </p>
                 <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
 
                 @if (question.Draw)
@@ -244,8 +276,15 @@
         else
         {
             <article class="panel exercise">
-                <p class="exercise-type">@(Learning ? target.DisplayId : "Write the Rule")</p>
-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.Children.Length > 0 ? " (opening)" : "")</h1>
+                <p class="exercise-type">
+                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
+                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+                </p>
+                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
+                @if (target.TestTogether)
+                {
+                    <p class="rule-text">@target.Text</p>
+                }
 
                 @if (Learning)
                 {
@@ -406,16 +445,29 @@
     @if (Mode == "home" && Rules.Length > 0)
     {
         var testAvailable = CanTest();
+        var explainTest = ProgressReady && !testAvailable;
         <nav class="home-actions" aria-label="Start training">
-            <span class="offline-state @(OfflineReady ? "ready" : "")" role="status">@(OfflineReady ? "Ready offline" : "Progress saved on this device")</span>
+            <span class="offline-state @(OfflineReady ? "ready" : "") @(UpdateReady ? "update-ready" : "")" role="status">
+                @if (UpdateReady)
+                {
+                    <span class="update-message">New Update Ready, Close &amp; Reopen App</span>
+                    <span class="compact-update"><span>Update Ready</span> <span>Close/Reopen App</span></span>
+                }
+                else
+                {
+                    @(OfflineReady ? "Ready offline" : "Progress saved on this device")
+                }
+            </span>
             <div class="session-start">
                 <div class="actions">
                     <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)" @onclick="StartNextLearn">Learn</button>
-                    <button type="button" class="button" disabled="@(!testAvailable || Saving)" @onclick="() => StartTest()">Test</button>
+                    <button type="button" class="button" disabled="@(!ProgressReady || Saving)"
+                            aria-disabled="@(explainTest ? "true" : null)" aria-describedby="@(explainTest ? "test-hint" : null)"
+                            @onclick="TryStartTest">Test</button>
                 </div>
-                @if (ProgressReady && !testAvailable)
+                @if (explainTest)
                 {
-                    <p>Earn a Learned badge to start Test.</p>
+                    <p id="test-hint" role="tooltip" @ref="TestHint">Earn a Learned badge to start Test.</p>
                 }
             </div>
         </nav>
