@@ -6,6 +6,8 @@ public sealed record TrainingAttempt(
 
 public readonly record struct LearningProgress(int Streak, int Required, bool Learned)
 {
+    public string Counter => $"{Streak}/{Required} correct answers";
+
     public LearningProgress Apply(TrainingAttempt attempt) => attempt.Mode switch
     {
         "auto-learn" => new(0, Required, true),

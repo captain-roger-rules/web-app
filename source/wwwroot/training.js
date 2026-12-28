@@ -98,11 +98,46 @@ export async function saveAttempt(attempt) {
   });
 }
 
+const tipKey = 'starting-letter-tip:' + document.baseURI;
+let activeBuild;
+let tipShown = false;
+
+function rememberTip() {
+  try {
+    localStorage.setItem(tipKey, activeBuild ?? 'local');
+  } catch {
+    // The in-memory flag still prevents repeats while this page is open.
+  }
+}
+
+export function shouldShowInitialsTip() {
+  if (tipShown || navigator.maxTouchPoints === 0) return false;
+  try {
+    const seen = localStorage.getItem(tipKey);
+    if (seen && (!activeBuild || seen === activeBuild)) return false;
+  } catch {
+    // Storage can be blocked even when the app is usable.
+  }
+  tipShown = true;
+  rememberTip();
+  return true;
+}
+
 export async function offlineReady() {
   if (!('serviceWorker' in navigator)) return false;
   await navigator.serviceWorker.ready;
-  if (navigator.serviceWorker.controller) return true;
-  await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  if (!navigator.serviceWorker.controller) {
+    await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  }
+  // Ask the controlling worker, since a newer build may still be waiting.
+  if (navigator.maxTouchPoints > 0) {
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.source !== navigator.serviceWorker.controller || !event.data?.buildVersion) return;
+      activeBuild = event.data.buildVersion;
+      if (tipShown) rememberTip();
+    });
+    navigator.serviceWorker.controller.postMessage('get-build-version');
+  }
   return true;
 }
 
@@ -155,6 +190,22 @@ export function showSettings(dialog) {
   dialog.showModal();
 }
 
+export function showResets(dialog) {
+  // Only the backdrop targets the dialog itself. Its buttons have their own handlers.
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close();
+  };
+  dialog.showModal();
+}
+
+export function closeResets(dialog) {
+  dialog.close();
+}
+
+export function showTestHint(hint) {
+  hint.animate({ visibility: ['visible', 'visible'] }, 500);
+}
+
 export function insertLineBreak() {
   const editor = document.querySelector('.recall-editor textarea:not([readonly])');
   if (!editor) return;
@@ -198,11 +249,23 @@ document.addEventListener('compositionend', event => {
   }
 });
 
+// Dismiss before the tap completes without cancelling the original control's action.
+document.addEventListener('pointerdown', event => {
+  const tip = document.querySelector('.initials-tip');
+  if (tip && !tip.contains(event.target)) tip.click();
+}, true);
+
 document.addEventListener('keydown', event => {
   const practice = document.querySelector('[data-practice]');
   if (!practice || practice.querySelector('dialog[open]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
 
   const target = event.target;
+  const tip = practice.querySelector('.initials-tip');
+  if (tip && event.key === 'Escape') {
+    event.preventDefault();
+    tip.click();
+    return;
+  }
   if (target instanceof HTMLTextAreaElement && !target.readOnly && !event.altKey && event.key !== 'Escape') {
     if (event.key === 'Enter' && !event.shiftKey && target.dataset.submitOnEnter === 'true') {
       event.preventDefault();

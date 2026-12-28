@@ -27,6 +27,7 @@ public partial class Home
     private Rule[] Rules = [];
     private IReadOnlyList<MarkedText> Marked = [];
     private Rule? Selection;
+    private bool DetailsOpen;
     private Rule? ActiveRule;
     private Rule? Target;
     private Rule? NextLearnItem;
@@ -36,6 +37,8 @@ public partial class Home
     private readonly MarkingSettings Settings = new();
     private string? Celebration;
     private ElementReference SettingsDialog;
+    private ElementReference ResetDialog;
+    private ElementReference TestHint;
     private bool BookLeft;
     private readonly Dictionary<string, IReadOnlyList<MarkedText>> SubmittedMarks = [];
     private string? FocusTarget;
@@ -52,6 +55,8 @@ public partial class Home
     private bool ShowSolution;
     private bool LiveChecking;
     private bool StartingLetters;
+    private bool InitialsTipChecked;
+    private bool ShowInitialsTip;
     private bool Assisted;
     private bool Saving;
     private bool HistoryStarted;
@@ -125,6 +130,17 @@ public partial class Home
         if (FocusTarget is { } selector && Training is not null)
         {
             FocusTarget = null;
+            if (selector == "#write-rule" && !InitialsTipChecked)
+            {
+                InitialsTipChecked = true;
+                if (!StartingLetters && await Training.InvokeAsync<bool>("shouldShowInitialsTip"))
+                {
+                    ShowInitialsTip = true;
+                    FocusTarget = ".initials-tip";
+                    StateHasChanged();
+                    return;
+                }
+            }
             await Training.InvokeVoidAsync("focusControl", selector);
         }
     }
@@ -161,6 +177,8 @@ public partial class Home
 
     private async Task SelectAsync(Rule node)
     {
+        if (Selection != node)
+            DetailsOpen = false;
         Selection = node;
         if (Training is not null)
         {
@@ -298,18 +316,25 @@ public partial class Home
     private string ProgressLabel(Rule item)
     {
         var progress = LearningFor(item);
-        return progress.Learned ? "Learned" : $"{progress.Streak}/{progress.Required} correct answers until learned";
+        return progress.Learned ? "Learned" : $"{progress.Counter} until learned";
     }
 
     private Task<TrainingAttempt?> ApplyAction(Rule? branch, string action) =>
         SaveAsync(branch is null ? "*" : FindRoot(branch).Id, branch?.Id ?? "*", action, 0, false, "");
+
+    private async Task OpenResets()
+    {
+        await Training!.InvokeVoidAsync("showResets", ResetDialog);
+    }
 
     private async Task ResetAll(bool mastery)
     {
         var message = mastery
             ? "Reset all Test ratings? Learned badges, streaks and saved attempts will be kept."
             : "Unlearn all rules and clear every Learn streak? Test ratings and saved attempts will be kept.";
-        if (await JS.InvokeAsync<bool>("confirm", message))
+        var confirmed = await JS.InvokeAsync<bool>("confirm", message);
+        await Training!.InvokeVoidAsync("closeResets", ResetDialog);
+        if (confirmed)
             await ApplyAction(null, mastery ? "reset-mastery" : "unlearned");
     }
 
@@ -415,6 +440,14 @@ public partial class Home
     }
 
     private bool CanTest(Rule? selected = null) => ProgressReady && Eligible(selected).Any();
+
+    private async Task TryStartTest()
+    {
+        if (CanTest())
+            StartTest();
+        else if (ProgressReady && !Saving && Training is not null)
+            await Training.InvokeVoidAsync("showTestHint", TestHint);
+    }
 
     private void StartTest(Rule? selected = null)
     {
@@ -522,6 +555,7 @@ public partial class Home
 
     private async Task OpenSettings()
     {
+        ShowInitialsTip = false;
         if (Training is not null)
         {
             await Training.InvokeVoidAsync("showSettings", SettingsDialog);
