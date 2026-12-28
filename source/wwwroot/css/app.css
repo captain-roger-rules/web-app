@@ -347,6 +347,7 @@ h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georg
 .feedback-switch input:checked + .switch-track { background: #386451; }
 .feedback-switch input:checked + .switch-track::before { transform: translateX(17px); }
 .rule-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.exercise > p.rule-text { margin-bottom: 8px; }
 .reference {
     max-height: clamp(100px, 25svh, 210px);
     margin-top: 14px;

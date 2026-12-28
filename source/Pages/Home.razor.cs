@@ -65,7 +65,7 @@ public partial class Home
     private bool UpdateReady;
 
     private bool Learning => Mode == "learn";
-    private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
+    private string ExpectedText => Learning ? Target?.RecallText ?? "" : Current?.Expected ?? "";
     private string? CompletionText => StartingLetters ? ExpectedText : null;
     private bool CanSubmit => Result is null && (Current?.Question is { } question
         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
@@ -203,6 +203,11 @@ public partial class Home
 
     private void ApplyAttempt(TrainingAttempt attempt)
     {
+        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
+        // Before version 3 these IDs scored just the introductory sentence.
+        if (branch?.TestTogether == true && attempt.Version < 3 && attempt.Mode is "learn" or "test")
+            return;
+
         if (attempt.Mode == "test")
         {
             LatestTests[attempt.TargetId] = attempt;
@@ -211,7 +216,6 @@ public partial class Home
 
         // Old manual awards recorded only the root, even for child selections.
         if (attempt.Mode == "learned") return;
-        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
         if (attempt.Mode == "learn")
         {
             if (!RootsByNode.TryGetValue(attempt.RuleId, out var root)) return;
@@ -226,7 +230,8 @@ public partial class Home
             {
                 foreach (var passage in LegacyHistory.Passages(branch, attempt))
                 {
-                    RecordLearn(Nodes[passage.TargetId], passage);
+                    var item = Nodes[passage.TargetId];
+                    if (!item.TestTogether) RecordLearn(item, passage);
                 }
             }
             else if (branch.Text.Length > 0 && !string.IsNullOrWhiteSpace(attempt.Text))
@@ -422,7 +427,7 @@ public partial class Home
             // reproduces the saved score, without rewriting the attempt.
             foreach (var attempt in PastAttempts.Where(a => a.Score < 100))
             {
-                var marking = RecallMarking.Check(attempt.Text, Target.Text, live: false, Settings);
+                var marking = RecallMarking.Check(attempt.Text, ExpectedText, live: false, Settings);
                 if (marking.Score == attempt.Score) SubmittedMarks[attempt.Id] = marking.Parts;
             }
             ResetAnswer();
@@ -652,7 +657,7 @@ public partial class Home
         Saving = true;
         Error = null;
         var attempt = new TrainingAttempt(Guid.NewGuid().ToString("N"), ruleId, targetId,
-            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 2);
+            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 3);
         try
         {
             await Training.InvokeVoidAsync("saveAttempt", attempt);

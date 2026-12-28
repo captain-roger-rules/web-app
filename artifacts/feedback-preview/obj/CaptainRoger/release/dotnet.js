@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "CaptainRoger",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-CZHui+R5ANtSodVsTaf/tVzH7qwA3leaAU2MGWOOYq0=",
+    "hash": "sha256-6IwQ049RdIRQ1j5VnOfcewes7TiHgzxaZG8STsGasUk=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.bbiwzaak48.js"
@@ -1236,16 +1236,16 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "CaptainRoger.wasm",
-        "name": "CaptainRoger.lf69pepxfd.wasm",
-        "hash": "sha256-0QmOyBXJvg9I8ukLcNGyZU8GqwdW677UQoxnQQ4hzYI=",
+        "name": "CaptainRoger.akxk757i2e.wasm",
+        "hash": "sha256-6nGrGoPP5nA0hWauzzxTADC4LhMjrOBFAlUPfgbCW3E=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "CaptainRoger.pdb",
-        "name": "CaptainRoger.4ehbbyr1zy.pdb",
-        "hash": "sha256-NDA0io7mdfboCzZM5sOwcQJYmv9e6cSfiasmzwHPt08=",
+        "name": "CaptainRoger.z7p8dr0hxn.pdb",
+        "hash": "sha256-r+rx1YCz5LAY8yRrtQSzBxONPVOeOqNUy8wu1lxI/Eo=",
         "cache": "force-cache"
       }
     ]

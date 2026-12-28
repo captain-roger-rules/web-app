@@ -1,0 +1,166 @@
+diff --git a/source/Components/RuleRow.razor b/source/Components/RuleRow.razor
+index feb4d31..d088aae 100644
+--- a/source/Components/RuleRow.razor
++++ b/source/Components/RuleRow.razor
+@@ -2,8 +2,8 @@
+     var status = GetStatus(Rule);
+ }
+ 
+-<div class="rule-row @(IsSelected ? "selected" : "")" data-id="@Rule.Id" data-wording="@Rule.Text">
+-    @if (Rule.Children.Length > 0)
++<div class="rule-row @(IsSelected ? "selected" : "")" data-id="@Rule.Id" data-wording="@(Rule.TestTogether ? Rule.FullText() : Rule.Text)">
++    @if (Rule.HasSeparateChildren)
+     {
+         <button class="disclosure" aria-expanded="@(Open ? "true" : "false")" aria-label="Toggle @Rule.DisplayId"
+                 @onclick="() => Open = !Open"><span class="chevron"></span></button>
+@@ -27,7 +27,7 @@
+     </div>
+     <span class="status-light @status.Mastery.Colour" role="img" aria-label="@status.Mastery.Label"></span>
+ </div>
+-@if (Open && Rule.Children.Length > 0)
++@if (Open && Rule.HasSeparateChildren)
+ {
+     <div class="rule-children">
+         @foreach (var child in Rule.Children)
+diff --git a/source/Pages/Home.razor b/source/Pages/Home.razor
+index 2ad377a..8fd2c17 100644
+--- a/source/Pages/Home.razor
++++ b/source/Pages/Home.razor
+@@ -96,9 +96,9 @@
+                         </dl>
+                         @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
+                         {
+-                            <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
++                            <p class="own-progress">@(selected.HasSeparateChildren ? "Opening · " : "")@ProgressLabel(selected)</p>
+                         }
+-                        @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
++                        @if (selected.HasSeparateChildren && !status.Learned && CanTest(selected))
+                         {
+                             <p>Test This draws from learned paragraphs in this branch.</p>
+                         }
+@@ -280,7 +280,11 @@
+                     <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
+                     <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+                 </p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.Children.Length > 0 ? " (opening)" : "")</h1>
++                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
++                @if (target.TestTogether)
++                {
++                    <p class="rule-text">@target.Text</p>
++                }
+ 
+                 @if (Learning)
+                 {
+diff --git a/source/Pages/Home.razor.cs b/source/Pages/Home.razor.cs
+index 1ab2072..05a75d4 100644
+--- a/source/Pages/Home.razor.cs
++++ b/source/Pages/Home.razor.cs
+@@ -65,7 +65,7 @@ public partial class Home
+     private bool UpdateReady;
+ 
+     private bool Learning => Mode == "learn";
+-    private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
++    private string ExpectedText => Learning ? Target?.RecallText ?? "" : Current?.Expected ?? "";
+     private string? CompletionText => StartingLetters ? ExpectedText : null;
+     private bool CanSubmit => Result is null && (Current?.Question is { } question
+         ? question.Draw ? Placed.Count > 0 : Choices.Count == question.Fields?.Length
+@@ -203,6 +203,11 @@ public partial class Home
+ 
+     private void ApplyAttempt(TrainingAttempt attempt)
+     {
++        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
++        // Before version 3 these IDs scored just the introductory sentence.
++        if (branch?.TestTogether == true && attempt.Version < 3 && attempt.Mode is "learn" or "test")
++            return;
++
+         if (attempt.Mode == "test")
+         {
+             LatestTests[attempt.TargetId] = attempt;
+@@ -211,7 +216,6 @@ public partial class Home
+ 
+         // Old manual awards recorded only the root, even for child selections.
+         if (attempt.Mode == "learned") return;
+-        var branch = Nodes.GetValueOrDefault(attempt.TargetId);
+         if (attempt.Mode == "learn")
+         {
+             if (!RootsByNode.TryGetValue(attempt.RuleId, out var root)) return;
+@@ -226,7 +230,8 @@ public partial class Home
+             {
+                 foreach (var passage in LegacyHistory.Passages(branch, attempt))
+                 {
+-                    RecordLearn(Nodes[passage.TargetId], passage);
++                    var item = Nodes[passage.TargetId];
++                    if (!item.TestTogether) RecordLearn(item, passage);
+                 }
+             }
+             else if (branch.Text.Length > 0 && !string.IsNullOrWhiteSpace(attempt.Text))
+@@ -422,7 +427,7 @@ public partial class Home
+             // reproduces the saved score, without rewriting the attempt.
+             foreach (var attempt in PastAttempts.Where(a => a.Score < 100))
+             {
+-                var marking = RecallMarking.Check(attempt.Text, Target.Text, live: false, Settings);
++                var marking = RecallMarking.Check(attempt.Text, ExpectedText, live: false, Settings);
+                 if (marking.Score == attempt.Score) SubmittedMarks[attempt.Id] = marking.Parts;
+             }
+             ResetAnswer();
+@@ -652,7 +657,7 @@ public partial class Home
+         Saving = true;
+         Error = null;
+         var attempt = new TrainingAttempt(Guid.NewGuid().ToString("N"), ruleId, targetId,
+-            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 2);
++            DateTimeOffset.UtcNow, mode, score, assisted, text, Version: 3);
+         try
+         {
+             await Training.InvokeVoidAsync("saveAttempt", attempt);
+diff --git a/source/Training/Catalogue.cs b/source/Training/Catalogue.cs
+index 5a99a1b..775ec9c 100644
+--- a/source/Training/Catalogue.cs
++++ b/source/Training/Catalogue.cs
+@@ -10,6 +10,13 @@ public sealed record Rule(
+ 
+     public string ParagraphLabel => Id.StartsWith("Annex ", StringComparison.Ordinal) ? Id : $"{Id} ({Label})";
+ 
++    public bool HasSeparateChildren => !TestTogether && Children.Length > 0;
++
++    // For Rule 18(a)–(c), the opening is the cue and the numbered list is the answer.
++    public string RecallText => TestTogether
++        ? string.Join('\n', Children.Select(child => $"{child.Id[(Id.Length + 1)..^1]}. {child.Text}")).TrimEnd('.')
++        : Text;
++
+     public IEnumerable<Rule> DescendantsAndSelf()
+     {
+         yield return this;
+@@ -29,6 +36,8 @@ public sealed record Rule(
+             yield return this;
+         }
+ 
++        if (TestTogether) yield break;
++
+         foreach (var child in Children)
+         {
+             foreach (var paragraph in child.RecallUnits())
+@@ -95,8 +104,8 @@ public sealed record PracticalQuestion(
+ public sealed record TestPrompt(Rule Rule, Rule? Paragraph, PracticalQuestion? Question)
+ {
+     public string Id => Paragraph?.Id ?? Question!.Id;
+-    public string Expected => Paragraph?.Text ?? "";
+-    public string PromptLabel => Paragraph is { Children.Length: > 0 }
++    public string Expected => Paragraph?.RecallText ?? "";
++    public string PromptLabel => Paragraph is { HasSeparateChildren: true }
+         ? $"{Paragraph.DisplayId} (opening)"
+         : Paragraph?.Id ?? Rule.DisplayId;
+ }
+diff --git a/source/Training/Progress.cs b/source/Training/Progress.cs
+index e83ac08..cbde382 100644
+--- a/source/Training/Progress.cs
++++ b/source/Training/Progress.cs
+@@ -26,7 +26,8 @@ public static class LegacyHistory
+     {
+         var lines = attempt.Text.ReplaceLineEndings("\n").Split('\n');
+         var reference = branch.FullText().Split('\n');
+-        var items = branch.RecallUnits().ToArray();
++        // Historical answers used the original numbered lines, even for grouped lists.
++        var items = branch.DescendantsAndSelf().Where(item => item.Text.Length > 0).ToArray();
+         if (reference.Length != items.Length) yield break;
+         var markers = items.Select((item, index) => reference[index][..^item.Text.Length]).ToArray();
+         var complete = lines.Length == items.Length && markers.Select((prefix, index) =>

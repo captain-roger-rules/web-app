@@ -1,13 +1,13 @@
 self.assetsManifest = {
-  "version": "3tdlq1m+",
+  "version": "cyAtdj8i",
   "assets": [
     {
-      "hash": "sha256-4THHfkGC5UKpG4yq7hHcgvOeUIZdO5uAgy1Vha7D6PI=",
-      "url": "_framework/CaptainRoger.3vwnowflvg.wasm"
+      "hash": "sha256-0w7Jz3v02R1Uea8516g6mh+XIMA5s60c5fh/V+F/GgQ=",
+      "url": "_framework/CaptainRoger.7nhmkiz372.wasm"
     },
     {
-      "hash": "sha256-Fv8CDS6TcxGCecoPME6U3oAN8jyYmp29Qr4W49hUKE8=",
-      "url": "_framework/CaptainRoger.ag2aqbbfn5.pdb"
+      "hash": "sha256-LUj+N4FNDQ+LfmfJDK1yXAY9vSoWBtzLX4/06YKuiMk=",
+      "url": "_framework/CaptainRoger.rql76a2wux.pdb"
     },
     {
       "hash": "sha256-Ox5SEg0pbNCN9zhYmUR0Ah39fX2dtPuFgbnvt8+WwYg=",
@@ -818,16 +818,16 @@ self.assetsManifest = {
       "url": "_framework/dotnet.native.brtyf2p7t5.wasm"
     },
     {
-      "hash": "sha256-cxr3ibexpjIqwD18BtJGA0kRCRQs7hxWoRZa5Myrb6c=",
-      "url": "_framework/dotnet.rqrwa39clm.js"
-    },
-    {
       "hash": "sha256-ykbZKxP9oroeDFz93DePDJeZ8s2HSbcum1G6GB/Pk+g=",
       "url": "_framework/dotnet.runtime.js.map"
     },
     {
       "hash": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
       "url": "_framework/dotnet.runtime.l54crp4aof.js"
+    },
+    {
+      "hash": "sha256-gDZHnYvZmrZDnpH3HpRlshFwnLIL8/grzM9/RAF4LqU=",
+      "url": "_framework/dotnet.wgudr4lyiz.js"
     },
     {
       "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -850,11 +850,11 @@ self.assetsManifest = {
       "url": "_framework/netstandard.1j8cebucov.wasm"
     },
     {
-      "hash": "sha256-mewue2ywrYi41sgLqfBZWyd2dAZWuvPRvO+sC5EAhzY=",
+      "hash": "sha256-tPul5j5oGXDP7HpCEHDDjAVOr986J6cz05aobMfNKOU=",
       "url": "css/app.css"
     },
     {
-      "hash": "sha256-TihXU9Vtd4TL+YzMqNNS+NADJX2ByMxLpwiHUdmN2Kk=",
+      "hash": "sha256-vZH9crUZ2e04mJtyuPZhvuzRE5Hlal4v/QI4o80GKpY=",
       "url": "data/rules.json"
     },
     {
@@ -878,7 +878,7 @@ self.assetsManifest = {
       "url": "icons/favicon-32.png"
     },
     {
-      "hash": "sha256-QwZZMVWuysyYw9VCJiUuz7RSMYLNJeVgvYOOXBxGrrM=",
+      "hash": "sha256-91P1XQaZ9FX6G8KI0Gs58fWZbNKNItgUPaVvlWyVyPI=",
       "url": "index.html"
     },
     {

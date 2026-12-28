@@ -96,9 +96,9 @@
                         </dl>
                         @if (IsRecall(root) && selected.Text.Length > 0 && !status.Learned)
                         {
-                            <p class="own-progress">@(selected.Children.Length > 0 ? "Opening · " : "")@ProgressLabel(selected)</p>
+                            <p class="own-progress">@(selected.HasSeparateChildren ? "Opening · " : "")@ProgressLabel(selected)</p>
                         }
-                        @if (selected.Children.Length > 0 && !status.Learned && CanTest(selected))
+                        @if (selected.HasSeparateChildren && !status.Learned && CanTest(selected))
                         {
                             <p>Test This draws from learned paragraphs in this branch.</p>
                         }
@@ -280,7 +280,11 @@
                     <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
                     <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
                 </p>
-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.Children.Length > 0 ? " (opening)" : "")</h1>
+                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
+                @if (target.TestTogether)
+                {
+                    <p class="rule-text">@target.Text</p>
+                }
 
                 @if (Learning)
                 {
