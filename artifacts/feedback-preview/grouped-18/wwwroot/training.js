@@ -98,6 +98,24 @@ export async function saveAttempt(attempt) {
   });
 }
 
+const liveCheckingKey = 'live-checking:' + document.baseURI;
+
+export function readLiveChecking() {
+  try {
+    return localStorage.getItem(liveCheckingKey) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export function saveLiveChecking(enabled) {
+  try {
+    localStorage.setItem(liveCheckingKey, String(enabled));
+  } catch {
+    // Keep the switch usable for this session when browser storage is blocked.
+  }
+}
+
 const tipKey = 'starting-letter-tip:' + document.baseURI;
 let activeBuild;
 let tipShown = false;

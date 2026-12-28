@@ -880,7 +880,7 @@
     "children": [
       {
         "id": "18(a)",
-        "label": "PDVs shall...",
+        "label": "PDVs",
         "text": "A power-driven vessel underway shall keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -916,7 +916,7 @@
       },
       {
         "id": "18(b)",
-        "label": "SVs shall...",
+        "label": "SVs",
         "text": "A sailing vessel underway shall keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -945,7 +945,7 @@
       },
       {
         "id": "18(c)",
-        "label": "VEIFs shall...",
+        "label": "VEIFs",
         "text": "A vessel engaged in fishing when underway shall, so far as possible, keep out of the way of:",
         "testTogether": true,
         "children": [
@@ -967,7 +967,7 @@
       },
       {
         "id": "18(d)",
-        "label": "CBD vessels shall...",
+        "label": "CBD vessels",
         "text": "",
         "testTogether": false,
         "children": [
@@ -989,14 +989,14 @@
       },
       {
         "id": "18(e)",
-        "label": "Seaplanes shall...",
+        "label": "Seaplanes",
         "text": "A seaplane on the water shall, in general, keep well clear of all vessels and avoid impeding their navigation. In circumstances, however, where risk of collision exists, she shall comply with the Rules of this Part.",
         "testTogether": false,
         "children": []
       },
       {
         "id": "18(f)",
-        "label": "WIG craft shall...",
+        "label": "WIG craft",
         "text": "",
         "testTogether": false,
         "children": [

@@ -53,7 +53,7 @@ public partial class Home
     private bool ShowReference;
     private bool ShowAttempts;
     private bool ShowSolution;
-    private bool LiveChecking;
+    private bool LiveChecking = true;
     private bool StartingLetters;
     private bool InitialsTipChecked;
     private bool ShowInitialsTip;
@@ -106,6 +106,7 @@ public partial class Home
             try
             {
                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
+                LiveChecking = await Training.InvokeAsync<bool>("readLiveChecking");
                 Greeting = await Training.InvokeAsync<string>("openGreeting");
                 var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
                 Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
@@ -569,11 +570,12 @@ public partial class Home
 
     private void RefreshMarks() => UpdateText(Written);
 
-    private void ChangeLive(ChangeEventArgs change)
+    private async Task ChangeLive(ChangeEventArgs change)
     {
-        LiveChecking = change.Value is not true;
+        LiveChecking = change.Value is true;
         Assisted |= Mode == "test" && LiveChecking;
         UpdateText(Written);
+        await Training!.InvokeVoidAsync("saveLiveChecking", LiveChecking);
     }
 
     private void UpdateText(string text)
