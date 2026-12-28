@@ -1,0 +1,4 @@
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\test-label\wwwroot\index.html
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\test-label\CaptainRoger.runtimeconfig.json
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\test-label\dotnet.js
+C:\Users\mclum\OneDrive\RN\Warfare Trng\Captain Roger Rules Training\live\web-app\artifacts\feedback-preview\test-label\web.config

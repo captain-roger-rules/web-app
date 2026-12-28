@@ -51,19 +51,33 @@ public static partial class RecallMarking
         return standard;
     }
 
-    private static string[] Tokens(MatchCollection tokens, MarkingSettings settings)
+    private static bool IsListConjunction(string word, bool partial)
+    {
+        var value = word.ToLowerInvariant();
+        return partial
+            ? "and".StartsWith(value, StringComparison.Ordinal) || "or".StartsWith(value, StringComparison.Ordinal) ||
+              "nor".StartsWith(value, StringComparison.Ordinal)
+            : value is "and" or "or" or "nor";
+    }
+
+    private static string[] Tokens(MatchCollection tokens, MarkingSettings settings, out int pendingComma,
+        bool live = false, bool lastWordIsOpen = false)
     {
         var values = tokens.Select(token => NormaliseQuotes(token.Value)).ToArray();
+        pendingComma = -1;
         var earlierComma = false;
         for (var i = 0; i < values.Length; i++)
         {
             var value = values[i];
             // Only a list can have a serial comma. Keep commas joining clauses
             // and commas earlier in the list significant.
-            if (settings.OxfordCommas && earlierComma && value.EndsWith(',') && i + 2 < values.Length &&
-                values[i + 1].ToLowerInvariant() is "and" or "or" or "nor" && values[i + 2] != "\n")
+            if (settings.OxfordCommas && earlierComma && value.EndsWith(','))
             {
-                value = value[..^1];
+                if (i + 2 < values.Length && IsListConjunction(values[i + 1], partial: false) && values[i + 2] != "\n")
+                    value = value[..^1];
+                else if (live && settings.Punctuation && (i == values.Length - 1 ||
+                    (i == values.Length - 2 && IsListConjunction(values[i + 1], lastWordIsOpen))))
+                    pendingComma = i;
             }
             if (value.EndsWith(',')) earlierComma = true;
             if (value == "\n" || value.EndsWith('.') || value.EndsWith(';') || value.EndsWith(':'))
@@ -82,9 +96,9 @@ public static partial class RecallMarking
         var answer = TokenPattern().Matches(written);
         var target = TokenPattern().Matches(NormaliseBreaks(expected));
         settings ??= new();
-        var actualText = Tokens(answer, settings);
-        var expectedText = Tokens(target, settings);
         var lastWordIsOpen = written.Length > 0 && !char.IsWhiteSpace(written[^1]);
+        var actualText = Tokens(answer, settings, out var pendingComma, live, lastWordIsOpen);
+        var expectedText = Tokens(target, settings, out _);
         var costs = new ushort[answer.Count + 1, target.Count + 1];
         for (var i = 0; i <= answer.Count; i++)
         {
@@ -97,6 +111,10 @@ public static partial class RecallMarking
 
         bool Matches(int i, int j)
         {
+            // While the list ending is undecided, accept either spelling of this token.
+            if (i - 1 == pendingComma && actualText[i - 1].AsSpan(..^1).SequenceEqual(expectedText[j - 1]))
+                return true;
+
             return (live && lastWordIsOpen && i == answer.Count)
                 ? expectedText[j - 1].StartsWith(actualText[i - 1], StringComparison.Ordinal)
                 : actualText[i - 1] == expectedText[j - 1];

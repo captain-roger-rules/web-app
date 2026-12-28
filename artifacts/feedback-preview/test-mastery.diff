@@ -1,0 +1,169 @@
+diff --git a/source/Pages/Home.razor b/source/Pages/Home.razor
+index 48dd0a9..8f8cd03 100644
+--- a/source/Pages/Home.razor
++++ b/source/Pages/Home.razor
+@@ -192,15 +192,42 @@
+             }
+         </header>
+ 
+-        @if (Current?.Question is { } question)
+-        {
+-            <article class="panel exercise">
+-                <p class="exercise-type">
+-                    <span>@activeRule.DisplayId · @question.Format</span>
+-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+-                </p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
++        var practical = Current?.Question;
++        var heading = Learning ? practical?.Prompt ?? target.Label : Current?.PromptLabel;
++        <article class="panel exercise">
++            <p class="exercise-type">
++                @if (practical is not null)
++                {
++                    <span>@(Learning ? $"{activeRule.DisplayId} · " : "")@practical.Format</span>
++                }
++                else
++                {
++                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
++                }
++                <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
++            </p>
++            <div class="prompt-row">
++                <h1 class="prompt" id="practice-heading" tabindex="-1">@heading@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
++                @if (!Learning)
++                {
++                    var mastery = GetStatus(target).Mastery;
++                    <span class="test-mastery" role="img" aria-label="Mastery: @mastery.Label">
++                        <span class="status-light @mastery.Colour"></span>
++                        @if (PulseMastery)
++                        {
++                            <span class="status-light @mastery.Colour mastery-pulse"></span>
++                        }
++                        @mastery.Label
++                    </span>
++                }
++            </div>
+ 
++            @if (practical is { } question)
++            {
++                @if (!Learning)
++                {
++                    <p class="practical-prompt">@question.Prompt</p>
++                }
+                 @if (question.Draw)
+                 {
+                     <LampGrid Lights="Placed" Editable="@(Result is null && !Saving)" Place="PlaceLamp" />
+@@ -269,18 +296,15 @@
+                         <TrainingButton CssClass="button primary" Shortcut="Enter" Disabled="@(!CanSubmit || Saving)" Click="SubmitAsync">
+                             Check answer
+                         </TrainingButton>
++                        @if (!Learning)
++                        {
++                            <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
++                        }
+                     </div>
+                 }
+-            </article>
+-        }
+-        else
+-        {
+-            <article class="panel exercise">
+-                <p class="exercise-type">
+-                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
+-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+-                </p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
++            }
++            else
++            {
+                 @if (target.TestTogether)
+                 {
+                     <p class="rule-text">@target.Text</p>
+@@ -366,11 +390,15 @@
+                                     Learn Next Rule
+                                 </TrainingButton>
+                             }
++                            else
++                            {
++                                <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
++                            }
+                         </div>
+                     }
+                 </form>
+-            </article>
+-        }
++            }
++        </article>
+ 
+         @if (Result is { } result)
+         {
+diff --git a/source/Pages/Home.razor.cs b/source/Pages/Home.razor.cs
+index 400b9d0..d6cd900 100644
+--- a/source/Pages/Home.razor.cs
++++ b/source/Pages/Home.razor.cs
+@@ -48,6 +48,7 @@ public partial class Home
+     private string Written = "";
+     private string Colour = Palette[0];
+     private int? Result;
++    private bool PulseMastery;
+     private int ExerciseId;
+     private TrainingAttempt? LastRecall;
+     private bool ShowReference;
+@@ -537,6 +538,7 @@ public partial class Home
+     {
+         Written = "";
+         Result = null;
++        PulseMastery = false;
+         Marked = [];
+         ShowSolution = false;
+         Assisted = Mode == "test" && Current?.Paragraph is not null && LiveChecking;
+@@ -625,6 +627,7 @@ public partial class Home
+         var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false, Settings) : null;
+         var score = marking?.Score ?? question!.Score(Choices, Placed);
+         var alreadyLearned = LearningFor(target).Learned;
++        var previousColour = Learning ? null : GetStatus(target).Mastery.Colour;
+         var attempt = await SaveAsync(root.Id, question?.Id ?? target.Id, Mode, score, Assisted, Written);
+         if (attempt is null)
+         {
+@@ -642,6 +645,7 @@ public partial class Home
+         else
+         {
+             Result = score;
++            PulseMastery = !Learning && previousColour != GetStatus(target).Mastery.Colour;
+             if (marking is not null)
+             {
+                 Marked = marking.Parts;
+diff --git a/source/wwwroot/css/app.css b/source/wwwroot/css/app.css
+index 7a6340d..f47ecfd 100644
+--- a/source/wwwroot/css/app.css
++++ b/source/wwwroot/css/app.css
+@@ -338,7 +338,28 @@ kbd {
+ .practice:has(.result) .exercise { flex: none; margin-bottom: 14px; }
+ .exercise:has(.recall-editor), .exercise form { display: flex; flex-direction: column; }
+ .exercise form { flex: 1 0 auto; }
+-h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
++.prompt-row { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 5px 0 18px; }
++.practical-prompt { margin-bottom: 16px; font-size: 1.125rem; font-weight: 600; }
++h1.prompt { font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
++.test-mastery {
++    display: inline-grid;
++    grid-template-columns: auto auto;
++    align-items: center;
++    gap: 7px;
++    margin-inline-start: auto;
++    font-size: .9rem;
++    font-weight: 650;
++    white-space: nowrap;
++}
++.test-mastery .status-light { grid-area: 1 / 1; }
++.mastery-pulse { pointer-events: none; opacity: 0; }
++@media (prefers-reduced-motion: no-preference) {
++    .mastery-pulse { animation: mastery-pulse 250ms ease-out forwards; }
++}
++@keyframes mastery-pulse {
++    from { transform: scale(1); opacity: 1; }
++    to { transform: scale(3); opacity: 0; }
++}
+ #practice-heading, #practice-result, #write-rule { scroll-margin-top: 78px; }
+ .feedback-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; font-size: .9rem; }
+ .feedback-switch input, .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }

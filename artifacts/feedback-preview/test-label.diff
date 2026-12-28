@@ -1,0 +1,319 @@
+diff --git a/source/Pages/Home.razor b/source/Pages/Home.razor
+index 48dd0a9..8b4055e 100644
+--- a/source/Pages/Home.razor
++++ b/source/Pages/Home.razor
+@@ -147,7 +147,7 @@
+             {
+                 <TrainingButton Shortcut="Alt+U" Disabled="@Saving" Click="UnlearnCurrent">Unlearn</TrainingButton>
+             }
+-            @if (Current?.Question is null)
++            @if (!Learning || Current?.Question is null)
+             {
+                 <div class="settings-anchor">
+                     @if (ShowInitialsTip)
+@@ -163,44 +163,87 @@
+                 <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
+                     <form method="dialog">
+                         <h2 id="settings-title">Settings</h2>
+-                        <fieldset aria-label="Practice" disabled="@(Saving || Result is not null)">
+-                            <label class="feedback-switch initial-switch">
+-                                <span>Starting Letter Mode</span>
+-                                <input type="checkbox" role="switch" @bind="StartingLetters" aria-describedby="initials-help" />
+-                                <span class="switch-track" aria-hidden="true"></span>
+-                            </label>
+-                            <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
+-                            <label class="feedback-switch marking-time">
+-                                <span>Mark when Submitted</span>
+-                                <input type="checkbox" role="switch" aria-label="Mark in Real Time" checked="@LiveChecking"
+-                                       aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
++                        @if (!Learning)
++                        {
++                            <label class="feedback-switch test-label-switch">
++                                <span>Show Rule label in Test</span>
++                                <input type="checkbox" role="switch" @bind="ShowTestLabel" @bind:after="SaveTestLabel" />
+                                 <span class="switch-track" aria-hidden="true"></span>
+-                                <span>Mark in Real Time</span>
+-                                <kbd>Alt+L</kbd>
+                             </label>
+-                        </fieldset>
+-                        <fieldset class="settings" disabled="@(Saving || Result is not null)">
+-                            <legend>Marking Settings</legend>
+-                            <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
+-                            <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
+-                            <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
+-                            <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
+-                        </fieldset>
++                        }
++                        @if (Current?.Question is null)
++                        {
++                            <fieldset aria-label="Practice" disabled="@(Saving || Result is not null)">
++                                <label class="feedback-switch initial-switch">
++                                    <span>Starting Letter Mode</span>
++                                    <input type="checkbox" role="switch" @bind="StartingLetters" aria-describedby="initials-help" />
++                                    <span class="switch-track" aria-hidden="true"></span>
++                                </label>
++                                <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
++                                <label class="feedback-switch marking-time">
++                                    <span>Mark when Submitted</span>
++                                    <input type="checkbox" role="switch" aria-label="Mark in Real Time" checked="@LiveChecking"
++                                           aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
++                                    <span class="switch-track" aria-hidden="true"></span>
++                                    <span>Mark in Real Time</span>
++                                    <kbd>Alt+L</kbd>
++                                </label>
++                            </fieldset>
++                            <fieldset class="settings" disabled="@(Saving || Result is not null)">
++                                <legend>Marking Settings</legend>
++                                <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
++                                <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
++                                <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
++                                <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
++                            </fieldset>
++                        }
+                         <button class="button primary" type="submit">Done</button>
+                     </form>
+                 </dialog>
+             }
+         </header>
+ 
+-        @if (Current?.Question is { } question)
+-        {
+-            <article class="panel exercise">
+-                <p class="exercise-type">
+-                    <span>@activeRule.DisplayId · @question.Format</span>
+-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+-                </p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
++        var practical = Current?.Question;
++        var heading = Learning ? practical?.Prompt ?? target.Label : Current?.PromptLabel;
++        <article class="panel exercise">
++            <p class="exercise-type">
++                @if (practical is not null)
++                {
++                    <span>@(Learning ? $"{activeRule.DisplayId} · " : "")@practical.Format</span>
++                }
++                else
++                {
++                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
++                }
++                <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
++            </p>
++            <div class="prompt-row">
++                <h1 class="prompt" id="practice-heading" tabindex="-1">@heading@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
++                @if (!Learning)
++                {
++                    var mastery = GetStatus(target).Mastery;
++                    <span class="test-mastery" role="img" aria-label="Mastery: @mastery.Label">
++                        <span class="status-light @mastery.Colour"></span>
++                        @if (PulseMastery)
++                        {
++                            <span class="status-light @mastery.Colour mastery-pulse"></span>
++                        }
++                        @mastery.Label
++                    </span>
++                }
++            </div>
+ 
++            @if (!Learning && ShowTestLabel)
++            {
++                <p class="test-rule-label">@target.Label</p>
++            }
++
++            @if (practical is { } question)
++            {
++                @if (!Learning)
++                {
++                    <p class="practical-prompt">@question.Prompt</p>
++                }
+                 @if (question.Draw)
+                 {
+                     <LampGrid Lights="Placed" Editable="@(Result is null && !Saving)" Place="PlaceLamp" />
+@@ -269,18 +312,15 @@
+                         <TrainingButton CssClass="button primary" Shortcut="Enter" Disabled="@(!CanSubmit || Saving)" Click="SubmitAsync">
+                             Check answer
+                         </TrainingButton>
++                        @if (!Learning)
++                        {
++                            <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
++                        }
+                     </div>
+                 }
+-            </article>
+-        }
+-        else
+-        {
+-            <article class="panel exercise">
+-                <p class="exercise-type">
+-                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
+-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+-                </p>
+-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
++            }
++            else
++            {
+                 @if (target.TestTogether)
+                 {
+                     <p class="rule-text">@target.Text</p>
+@@ -366,11 +406,15 @@
+                                     Learn Next Rule
+                                 </TrainingButton>
+                             }
++                            else
++                            {
++                                <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
++                            }
+                         </div>
+                     }
+                 </form>
+-            </article>
+-        }
++            }
++        </article>
+ 
+         @if (Result is { } result)
+         {
+diff --git a/source/Pages/Home.razor.cs b/source/Pages/Home.razor.cs
+index 400b9d0..0feedc7 100644
+--- a/source/Pages/Home.razor.cs
++++ b/source/Pages/Home.razor.cs
+@@ -48,12 +48,14 @@ public partial class Home
+     private string Written = "";
+     private string Colour = Palette[0];
+     private int? Result;
++    private bool PulseMastery;
+     private int ExerciseId;
+     private TrainingAttempt? LastRecall;
+     private bool ShowReference;
+     private bool ShowAttempts;
+     private bool ShowSolution;
+     private bool LiveChecking = true;
++    private bool ShowTestLabel = true;
+     private bool StartingLetters;
+     private bool InitialsTipChecked;
+     private bool ShowInitialsTip;
+@@ -106,7 +108,8 @@ public partial class Home
+             try
+             {
+                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
+-                LiveChecking = await Training.InvokeAsync<bool>("readLiveChecking");
++                LiveChecking = await Training.InvokeAsync<bool>("readPreference", "live-checking");
++                ShowTestLabel = await Training.InvokeAsync<bool>("readPreference", "show-test-label");
+                 Greeting = await Training.InvokeAsync<string>("openGreeting");
+                 var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
+                 Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
+@@ -537,6 +540,7 @@ public partial class Home
+     {
+         Written = "";
+         Result = null;
++        PulseMastery = false;
+         Marked = [];
+         ShowSolution = false;
+         Assisted = Mode == "test" && Current?.Paragraph is not null && LiveChecking;
+@@ -568,6 +572,9 @@ public partial class Home
+         }
+     }
+ 
++    private async Task SaveTestLabel() =>
++        await Training!.InvokeVoidAsync("savePreference", "show-test-label", ShowTestLabel);
++
+     private void RefreshMarks() => UpdateText(Written);
+ 
+     private async Task ChangeLive(ChangeEventArgs change)
+@@ -575,7 +582,7 @@ public partial class Home
+         LiveChecking = change.Value is true;
+         Assisted |= Mode == "test" && LiveChecking;
+         UpdateText(Written);
+-        await Training!.InvokeVoidAsync("saveLiveChecking", LiveChecking);
++        await Training!.InvokeVoidAsync("savePreference", "live-checking", LiveChecking);
+     }
+ 
+     private void UpdateText(string text)
+@@ -625,6 +632,7 @@ public partial class Home
+         var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false, Settings) : null;
+         var score = marking?.Score ?? question!.Score(Choices, Placed);
+         var alreadyLearned = LearningFor(target).Learned;
++        var previousColour = Learning ? null : GetStatus(target).Mastery.Colour;
+         var attempt = await SaveAsync(root.Id, question?.Id ?? target.Id, Mode, score, Assisted, Written);
+         if (attempt is null)
+         {
+@@ -642,6 +650,7 @@ public partial class Home
+         else
+         {
+             Result = score;
++            PulseMastery = !Learning && previousColour != GetStatus(target).Mastery.Colour;
+             if (marking is not null)
+             {
+                 Marked = marking.Parts;
+diff --git a/source/wwwroot/css/app.css b/source/wwwroot/css/app.css
+index 7a6340d..e7c159e 100644
+--- a/source/wwwroot/css/app.css
++++ b/source/wwwroot/css/app.css
+@@ -338,7 +338,29 @@ kbd {
+ .practice:has(.result) .exercise { flex: none; margin-bottom: 14px; }
+ .exercise:has(.recall-editor), .exercise form { display: flex; flex-direction: column; }
+ .exercise form { flex: 1 0 auto; }
+-h1.prompt { margin: 5px 0 18px; font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
++.prompt-row { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 5px 0 18px; }
++.test-rule-label { margin: -10px 0 16px; font-size: 1.125rem; color: var(--gold); font-weight: 650; overflow-wrap: anywhere; }
++.practical-prompt { margin-bottom: 16px; font-size: 1.125rem; font-weight: 600; }
++h1.prompt { font: 700 clamp(1.5rem, 4vw, 2.35rem)/1.13 Georgia, serif; max-width: 36ch; }
++.test-mastery {
++    display: inline-grid;
++    grid-template-columns: auto auto;
++    align-items: center;
++    gap: 7px;
++    margin-inline-start: auto;
++    font-size: .9rem;
++    font-weight: 650;
++    white-space: nowrap;
++}
++.test-mastery .status-light { grid-area: 1 / 1; }
++.mastery-pulse { pointer-events: none; opacity: 0; }
++@media (prefers-reduced-motion: no-preference) {
++    .mastery-pulse { animation: mastery-pulse 250ms ease-out forwards; }
++}
++@keyframes mastery-pulse {
++    from { transform: scale(1); opacity: 1; }
++    to { transform: scale(3); opacity: 0; }
++}
+ #practice-heading, #practice-result, #write-rule { scroll-margin-top: 78px; }
+ .feedback-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; font-size: .9rem; }
+ .feedback-switch input, .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+@@ -505,7 +527,8 @@ legend { font-size: .91rem; color: var(--muted); margin-bottom: 5px; }
+ .settings-dialog .button { display: block; margin-inline-start: auto; }
+ .settings-dialog fieldset { display: grid; margin-block: 14px; }
+ .settings-dialog legend { color: var(--gold); font-weight: 700; }
+-.initial-switch { justify-content: space-between; font-weight: 650; }
++.initial-switch, .test-label-switch { justify-content: space-between; font-weight: 650; }
++.test-label-switch { display: flex; margin-top: 12px; }
+ #initials-help { font-size: .85rem; color: var(--muted); }
+ .marking-time { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+ .settings label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+diff --git a/source/wwwroot/training.js b/source/wwwroot/training.js
+index a2c6f92..8b7d5a4 100644
+--- a/source/wwwroot/training.js
++++ b/source/wwwroot/training.js
+@@ -98,19 +98,17 @@ export async function saveAttempt(attempt) {
+   });
+ }
+ 
+-const liveCheckingKey = 'live-checking:' + document.baseURI;
+-
+-export function readLiveChecking() {
++export function readPreference(name) {
+   try {
+-    return localStorage.getItem(liveCheckingKey) !== 'false';
++    return localStorage.getItem(name + ':' + document.baseURI) !== 'false';
+   } catch {
+     return true;
+   }
+ }
+ 
+-export function saveLiveChecking(enabled) {
++export function savePreference(name, enabled) {
+   try {
+-    localStorage.setItem(liveCheckingKey, String(enabled));
++    localStorage.setItem(name + ':' + document.baseURI, String(enabled));
+   } catch {
+     // Keep the switch usable for this session when browser storage is blocked.
+   }

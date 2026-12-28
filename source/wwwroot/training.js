@@ -98,19 +98,17 @@ export async function saveAttempt(attempt) {
   });
 }
 
-const liveCheckingKey = 'live-checking:' + document.baseURI;
-
-export function readLiveChecking() {
+export function readPreference(name) {
   try {
-    return localStorage.getItem(liveCheckingKey) !== 'false';
+    return localStorage.getItem(name + ':' + document.baseURI) !== 'false';
   } catch {
     return true;
   }
 }
 
-export function saveLiveChecking(enabled) {
+export function savePreference(name, enabled) {
   try {
-    localStorage.setItem(liveCheckingKey, String(enabled));
+    localStorage.setItem(name + ':' + document.baseURI, String(enabled));
   } catch {
     // Keep the switch usable for this session when browser storage is blocked.
   }

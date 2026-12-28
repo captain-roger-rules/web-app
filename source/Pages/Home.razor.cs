@@ -48,12 +48,14 @@ public partial class Home
     private string Written = "";
     private string Colour = Palette[0];
     private int? Result;
+    private bool PulseMastery;
     private int ExerciseId;
     private TrainingAttempt? LastRecall;
     private bool ShowReference;
     private bool ShowAttempts;
     private bool ShowSolution;
     private bool LiveChecking = true;
+    private bool ShowTestLabel = true;
     private bool StartingLetters;
     private bool InitialsTipChecked;
     private bool ShowInitialsTip;
@@ -106,7 +108,8 @@ public partial class Home
             try
             {
                 Training = await JS.InvokeAsync<IJSObjectReference>("import", "./training.js");
-                LiveChecking = await Training.InvokeAsync<bool>("readLiveChecking");
+                LiveChecking = await Training.InvokeAsync<bool>("readPreference", "live-checking");
+                ShowTestLabel = await Training.InvokeAsync<bool>("readPreference", "show-test-label");
                 Greeting = await Training.InvokeAsync<string>("openGreeting");
                 var saved = await Training.InvokeAsync<TrainingAttempt[]>("readAttempts");
                 Attempts.AddRange(saved.OrderBy(a => a.Date).ThenBy(a => a.Id));
@@ -537,6 +540,7 @@ public partial class Home
     {
         Written = "";
         Result = null;
+        PulseMastery = false;
         Marked = [];
         ShowSolution = false;
         Assisted = Mode == "test" && Current?.Paragraph is not null && LiveChecking;
@@ -568,6 +572,9 @@ public partial class Home
         }
     }
 
+    private async Task SaveTestLabel() =>
+        await Training!.InvokeVoidAsync("savePreference", "show-test-label", ShowTestLabel);
+
     private void RefreshMarks() => UpdateText(Written);
 
     private async Task ChangeLive(ChangeEventArgs change)
@@ -575,7 +582,7 @@ public partial class Home
         LiveChecking = change.Value is true;
         Assisted |= Mode == "test" && LiveChecking;
         UpdateText(Written);
-        await Training!.InvokeVoidAsync("saveLiveChecking", LiveChecking);
+        await Training!.InvokeVoidAsync("savePreference", "live-checking", LiveChecking);
     }
 
     private void UpdateText(string text)
@@ -625,6 +632,7 @@ public partial class Home
         var marking = question is null ? RecallMarking.Check(Written, ExpectedText, live: false, Settings) : null;
         var score = marking?.Score ?? question!.Score(Choices, Placed);
         var alreadyLearned = LearningFor(target).Learned;
+        var previousColour = Learning ? null : GetStatus(target).Mastery.Colour;
         var attempt = await SaveAsync(root.Id, question?.Id ?? target.Id, Mode, score, Assisted, Written);
         if (attempt is null)
         {
@@ -642,6 +650,7 @@ public partial class Home
         else
         {
             Result = score;
+            PulseMastery = !Learning && previousColour != GetStatus(target).Mastery.Colour;
             if (marking is not null)
             {
                 Marked = marking.Parts;

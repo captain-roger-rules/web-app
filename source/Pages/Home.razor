@@ -147,7 +147,7 @@
             {
                 <TrainingButton Shortcut="Alt+U" Disabled="@Saving" Click="UnlearnCurrent">Unlearn</TrainingButton>
             }
-            @if (Current?.Question is null)
+            @if (!Learning || Current?.Question is null)
             {
                 <div class="settings-anchor">
                     @if (ShowInitialsTip)
@@ -163,44 +163,87 @@
                 <dialog @ref="SettingsDialog" aria-labelledby="settings-title" class="settings-dialog">
                     <form method="dialog">
                         <h2 id="settings-title">Settings</h2>
-                        <fieldset aria-label="Practice" disabled="@(Saving || Result is not null)">
-                            <label class="feedback-switch initial-switch">
-                                <span>Starting Letter Mode</span>
-                                <input type="checkbox" role="switch" @bind="StartingLetters" aria-describedby="initials-help" />
+                        @if (!Learning)
+                        {
+                            <label class="feedback-switch test-label-switch">
+                                <span>Show Rule label in Test</span>
+                                <input type="checkbox" role="switch" @bind="ShowTestLabel" @bind:after="SaveTestLabel" />
                                 <span class="switch-track" aria-hidden="true"></span>
                             </label>
-                            <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
-                            <label class="feedback-switch marking-time">
-                                <span>Mark when Submitted</span>
-                                <input type="checkbox" role="switch" aria-label="Mark in Real Time" checked="@LiveChecking"
-                                       aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
-                                <span class="switch-track" aria-hidden="true"></span>
-                                <span>Mark in Real Time</span>
-                                <kbd>Alt+L</kbd>
-                            </label>
-                        </fieldset>
-                        <fieldset class="settings" disabled="@(Saving || Result is not null)">
-                            <legend>Marking Settings</legend>
-                            <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
-                            <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
-                            <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
-                            <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
-                        </fieldset>
+                        }
+                        @if (Current?.Question is null)
+                        {
+                            <fieldset aria-label="Practice" disabled="@(Saving || Result is not null)">
+                                <label class="feedback-switch initial-switch">
+                                    <span>Starting Letter Mode</span>
+                                    <input type="checkbox" role="switch" @bind="StartingLetters" aria-describedby="initials-help" />
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </label>
+                                <p id="initials-help">Type the first letter to fill each word. Enter spaces and punctuation yourself.</p>
+                                <label class="feedback-switch marking-time">
+                                    <span>Mark when Submitted</span>
+                                    <input type="checkbox" role="switch" aria-label="Mark in Real Time" checked="@LiveChecking"
+                                           aria-keyshortcuts="Alt+L" data-shortcut="Alt+L" @onchange="ChangeLive" />
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                    <span>Mark in Real Time</span>
+                                    <kbd>Alt+L</kbd>
+                                </label>
+                            </fieldset>
+                            <fieldset class="settings" disabled="@(Saving || Result is not null)">
+                                <legend>Marking Settings</legend>
+                                <label><input type="checkbox" @bind="Settings.Capitalisation" @bind:after="RefreshMarks" /> Capitalisation</label>
+                                <label><input type="checkbox" @bind="Settings.Punctuation" @bind:after="RefreshMarks" /> Punctuation</label>
+                                <label><input type="checkbox" @bind="Settings.AlternateSpellings" @bind:after="RefreshMarks" /> Allow alternate spellings</label>
+                                <label><input type="checkbox" @bind="Settings.OxfordCommas" @bind:after="RefreshMarks" /> Allow Oxford Commas</label>
+                            </fieldset>
+                        }
                         <button class="button primary" type="submit">Done</button>
                     </form>
                 </dialog>
             }
         </header>
 
-        @if (Current?.Question is { } question)
-        {
-            <article class="panel exercise">
-                <p class="exercise-type">
-                    <span>@activeRule.DisplayId · @question.Format</span>
-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
-                </p>
-                <h1 class="prompt" id="practice-heading" tabindex="-1">@question.Prompt</h1>
+        var practical = Current?.Question;
+        var heading = Learning ? practical?.Prompt ?? target.Label : Current?.PromptLabel;
+        <article class="panel exercise">
+            <p class="exercise-type">
+                @if (practical is not null)
+                {
+                    <span>@(Learning ? $"{activeRule.DisplayId} · " : "")@practical.Format</span>
+                }
+                else
+                {
+                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
+                }
+                <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
+            </p>
+            <div class="prompt-row">
+                <h1 class="prompt" id="practice-heading" tabindex="-1">@heading@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
+                @if (!Learning)
+                {
+                    var mastery = GetStatus(target).Mastery;
+                    <span class="test-mastery" role="img" aria-label="Mastery: @mastery.Label">
+                        <span class="status-light @mastery.Colour"></span>
+                        @if (PulseMastery)
+                        {
+                            <span class="status-light @mastery.Colour mastery-pulse"></span>
+                        }
+                        @mastery.Label
+                    </span>
+                }
+            </div>
 
+            @if (!Learning && ShowTestLabel)
+            {
+                <p class="test-rule-label">@target.Label</p>
+            }
+
+            @if (practical is { } question)
+            {
+                @if (!Learning)
+                {
+                    <p class="practical-prompt">@question.Prompt</p>
+                }
                 @if (question.Draw)
                 {
                     <LampGrid Lights="Placed" Editable="@(Result is null && !Saving)" Place="PlaceLamp" />
@@ -269,18 +312,15 @@
                         <TrainingButton CssClass="button primary" Shortcut="Enter" Disabled="@(!CanSubmit || Saving)" Click="SubmitAsync">
                             Check answer
                         </TrainingButton>
+                        @if (!Learning)
+                        {
+                            <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
+                        }
                     </div>
                 }
-            </article>
-        }
-        else
-        {
-            <article class="panel exercise">
-                <p class="exercise-type">
-                    <span>@(Learning ? target.DisplayId : "Write the Rule")</span>
-                    <span class="mode-name">@(Learning ? "LEARN" : "TEST")</span>
-                </p>
-                <h1 class="prompt" id="practice-heading" tabindex="-1">@(Learning ? target.Label : Current?.PromptLabel)@(Learning && target.HasSeparateChildren ? " (opening)" : "")</h1>
+            }
+            else
+            {
                 @if (target.TestTogether)
                 {
                     <p class="rule-text">@target.Text</p>
@@ -366,11 +406,15 @@
                                     Learn Next Rule
                                 </TrainingButton>
                             }
+                            else
+                            {
+                                <TrainingButton Shortcut="Alt+N" Disabled="@Saving" Click="NextQuestion">Next question</TrainingButton>
+                            }
                         </div>
                     }
                 </form>
-            </article>
-        }
+            }
+        </article>
 
         @if (Result is { } result)
         {
