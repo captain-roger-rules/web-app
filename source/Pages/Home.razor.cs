@@ -57,6 +57,7 @@ public partial class Home
     private bool HistoryStarted;
     private bool ProgressReady;
     private bool OfflineReady;
+    private bool UpdateReady;
 
     private bool Learning => Mode == "learn";
     private string ExpectedText => Learning ? Target?.Text ?? "" : Current?.Expected ?? "";
@@ -134,6 +135,12 @@ public partial class Home
         {
             OfflineReady = await module.InvokeAsync<bool>("offlineReady");
             await InvokeAsync(StateHasChanged);
+            if (OfflineReady)
+            {
+                await module.InvokeVoidAsync("waitForUpdate");
+                UpdateReady = true;
+                await InvokeAsync(StateHasChanged);
+            }
         }
         catch (JSException)
         {

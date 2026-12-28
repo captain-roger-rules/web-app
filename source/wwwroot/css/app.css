@@ -129,6 +129,7 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.22; }
     border-radius: 9px;
 }
 .ready::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; background: #68ea97; border-radius: 50%; }
+.offline-state.update-ready::before { background: #ffda54; }
 .home .source-links { grid-area: 3 / 3; justify-self: end; align-self: end; }
 .winter-book { margin: 0 12px 4px 0; }
 .winter-book img { display: block; width: 68px; height: auto; transform: rotate(10deg); image-rendering: pixelated; transition: transform .24s; pointer-events: none; }

@@ -106,6 +106,38 @@ export async function offlineReady() {
   return true;
 }
 
+export async function waitForUpdate() {
+  const registration = await navigator.serviceWorker.ready;
+  if (registration.waiting) return;
+
+  await new Promise(resolve => {
+    function check() {
+      if (document.hidden || !navigator.onLine || registration.installing) return;
+      registration.update().catch(() => { /* Retry when the app is online again. */ });
+    }
+
+    function watchInstall() {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        // The current worker is active. Its replacement must finish caching first.
+        if (worker.state !== 'installed') return;
+        clearInterval(timer);
+        document.removeEventListener('visibilitychange', check);
+        window.removeEventListener('online', check);
+        registration.removeEventListener('updatefound', watchInstall);
+        resolve();
+      });
+    }
+
+    const timer = setInterval(check, 30 * 60 * 1000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', check);
+    registration.addEventListener('updatefound', watchInstall);
+    watchInstall();
+  });
+}
+
 export function showSelection() {
   if (matchMedia('(max-width: 760px)').matches) {
     document.querySelector('#selected-rule')?.scrollIntoView({ block: 'nearest' });

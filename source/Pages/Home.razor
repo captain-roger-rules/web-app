@@ -407,7 +407,9 @@
     {
         var testAvailable = CanTest();
         <nav class="home-actions" aria-label="Start training">
-            <span class="offline-state @(OfflineReady ? "ready" : "")" role="status">@(OfflineReady ? "Ready offline" : "Progress saved on this device")</span>
+            <span class="offline-state @(OfflineReady ? "ready" : "") @(UpdateReady ? "update-ready" : "")" role="status">
+                @(UpdateReady ? "New Update Ready, Close & Reopen App" : OfflineReady ? "Ready offline" : "Progress saved on this device")
+            </span>
             <div class="session-start">
                 <div class="actions">
                     <button type="button" class="button primary" disabled="@(!ProgressReady || Saving)" @onclick="StartNextLearn">Learn</button>
